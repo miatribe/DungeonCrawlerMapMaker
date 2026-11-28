@@ -79,10 +79,12 @@ describe("runtime: Three Rooms playthrough", () => {
 });
 
 describe("runtime: vertical movement", () => {
-  it("climbs the tower's stairs to the next level and falls down the pit", () => {
+  it("climbs the tower's ladder to the next level and falls down the pit", () => {
     const rt = start(tower());
     rt.move("forward"); rt.move("forward");
     expect(at(rt)).toEqual(P(3, 1));
+    expect(rt.move("forward")).toEqual({ ok: true, climbed: "up" });
+    expect(at(rt)).toEqual(P(3, 1, 1));
     rt.move("forward");
     expect(at(rt)).toEqual(P(4, 1, 1));
     expect(rt.move("right")).toEqual({ ok: true, fell: 1 });
@@ -90,20 +92,9 @@ describe("runtime: vertical movement", () => {
     expect(rt.state.log.at(-1)!.text).toMatch(/fall/);
   });
 
-  it("enforces maxStep but allows the one-step sunken nook", () => {
-    const rt = start(tower());
-    rt.move("back");
-    expect(at(rt)).toEqual(P(0, 1)); // floor -1, one step down
-    let doc = run(createMap(), ops.paintCells([P(0, 0), P(1, 0)]), ops.setHeights([P(1, 0)], { floor: 2, ceiling: 6 }), ops.setStart({ cell: P(0, 0), facing: "east" }));
-    const rt2 = start(doc);
-    expect(rt2.move("forward")).toEqual({ ok: false, reason: "step" });
-    doc = run(doc, ops.setMapMeta({ rules: { maxStep: 2 } }));
-    expect(start(doc).move("forward")).toEqual({ ok: true });
-  });
-
   it("climbs ladders by walking into a wall", () => {
     let doc = run(createMap(), ops.paintCells([P(0, 0), P(0, 0, 1)], { autoOpen: false }), ops.setStart({ cell: P(0, 0), facing: "north" }));
-    doc = run(doc, ops.connectVertical(doc, P(0, 0), "up", "ladder"));
+    doc = run(doc, ops.connectVertical(P(0, 0), "up", "ladder"));
     const rt = start(doc);
     expect(rt.move("forward")).toEqual({ ok: true, climbed: "up" });
     expect(at(rt)).toEqual(P(0, 0, 1));
@@ -115,7 +106,7 @@ describe("runtime: vertical movement", () => {
   it("climbs with Space wherever you face, and the ladder leans on a real wall", () => {
     // ladder cell opens to the north and west, like the Crypt's: its wall is east
     let doc = run(createMap(), ops.paintCells([P(0, 1), P(1, 0), P(1, 1)]), ops.paintCells([P(1, 1, 1)], { autoOpen: false }));
-    doc = run(doc, ops.connectVertical(doc, P(1, 1), "up", "ladder"), ops.setStart({ cell: P(1, 1), facing: "north" }));
+    doc = run(doc, ops.connectVertical(P(1, 1), "up", "ladder"), ops.setStart({ cell: P(1, 1), facing: "north" }));
     const r = resolve(doc);
     expect(ladderSide(r, P(1, 1))).toBe("east");
     const rt = start(doc);
@@ -133,7 +124,7 @@ describe("runtime: vertical movement", () => {
 
   it("a closed hatch holds you; an opened one drops you", () => {
     let doc = run(createMap(), ops.paintCells([P(0, 0), P(1, 0)]), ops.setStart({ cell: P(0, 0), facing: "east" }));
-    doc = run(doc, ops.connectVertical(doc, P(1, 0), "down", "hatch", { createMissing: true }), ops.updateEdge("1,0,-1:up", { id: "trap" }));
+    doc = run(doc, ops.connectVertical(P(1, 0), "down", "hatch", { createMissing: true }), ops.updateEdge("1,0,-1:up", { id: "trap" }));
     const rt = start(doc);
     rt.move("forward");
     expect(at(rt)).toEqual(P(1, 0));

@@ -41,19 +41,18 @@ describe("buildMesh", () => {
     expect(m.props.map((p) => p.id)).toEqual(["chest", "lever1", "lever2"]);
   });
 
-  it("builds stairs, cross-level landings, pits and risers for the tower", () => {
+  it("builds pits and ladders between levels for the tower", () => {
     const m = buildMesh(resolve(tower()));
-    const pit = m.edges.find((e) => e.kind === "vedge");
+    const pit = m.edges.find((e) => e.kind === "vedge" && e.ctKind === "pit");
     expect(pit).toMatchObject({ ctKind: "pit", x: 4, z: 2, y: 1 });
     // pit: no ceiling over the cellar and no floor in the upper cell above it
     const floors = tris(m.groups.get("wood")!).filter((t) => t.n[1] === 1);
     expect(floors.some((t) => t.c[0]! > 4 && t.c[0]! < 5 && t.c[2]! > 2 && t.c[2]! < 3)).toBe(false);
-    // the sunken nook makes three risers of stone facing out of it, between y -0.25 and 0
-    const stone = tris(m.groups.get("stone")!).filter((t) => t.c[1]! > -0.25 && t.c[1]! < 0 && t.n[1] === 0);
-    expect(stone.length).toBeGreaterThanOrEqual(6);
-    // stairs reach the upper floor height (4 steps = 1 unit)
-    const treads = tris(m.groups.get("flagstone")!).filter((t) => t.c[0]! > 3 && t.c[0]! < 4 && t.n[1] === 1);
-    expect(Math.max(...treads.map((t) => t.c[1]!))).toBeCloseTo(1);
+    // the ladder runs from the ground floor (y 0) up to the upper floor (y 1)
+    expect(m.edges.find((e) => e.kind === "vedge" && e.ctKind === "ladder")).toMatchObject({ x: 3, z: 1, y: 1, yLow: 0 });
+    // every floor sits exactly on its level
+    const ys = new Set([...m.groups.values()].flatMap((b) => tris(b).filter((t) => Math.abs(t.n[1]!) === 1).map((t) => t.c[1]!)));
+    expect([...ys].sort()).toEqual([0, 1, 2]);
   });
 
   it("cutaway skips cells and applies surface overrides", () => {

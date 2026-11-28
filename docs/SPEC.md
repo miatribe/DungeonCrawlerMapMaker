@@ -12,7 +12,7 @@ The data model grows out of the schema playtest prototype (`https://claude.ai/ar
 
 ### Goals
 - Fast authoring of multi-level square-grid dungeons with thin walls.
-- Real 3D structure: stacked levels, floor and ceiling heights per cell, ramps and stairs, and open vertical spaces.
+- Real 3D structure: stacked levels of uniform cells, joined by vertical connections into open vertical spaces.
 - Gameplay logic authored in the editor (props, doors, events, flags), which engines can extend with their own custom types.
 - Engine-neutral export. JSON first, behind an exporter plugin interface so more formats can be added.
 - Testing inside the editor: a first-person playtest and a 3D orbit view.
@@ -52,12 +52,10 @@ Indie game developers on a desktop browser with mouse and keyboard.
 
 These are neutral grid coordinates. They are documented and used in every export.
 
-- `x` increases **east**, `y` increases **south**, `z` increases **up** (one level per step).
+- `x` increases **east**, `y` increases **south**, `z` increases **up** (one level per z).
 - North = −y, South = +y, East = +x, West = −x, Up = +z, Down = −z.
-- Cell `(x, y, z)` covers the horizontal span `[x, x+1) × [y, y+1)` in cell units.
-- Horizontal units: 1 cell = 1 unit. `map.cellSize` (default `1`) is a hint for engines.
-- **Vertical units are integer steps.** `map.stepsPerLevel` (default `4`) is how many steps make one level. `map.stepHeight` (default `0.25`, so a level is 1 cell tall) is a hint for engines.
-- The absolute elevation of level `z` is `z * stepsPerLevel` steps.
+- Cell `(x, y, z)` covers the box `[x, x+1) × [y, y+1) × [z, z+1)`. **Every cell is the same size**: one cell wide, one level tall.
+- `map.cellSize` (world units per cell, default `1`) and `map.levelHeight` (world units per level, default `1`) are hints for engines.
 - Facing directions: `north | east | south | west` for horizontal facing.
 - Map bounds: `x, y ∈ [0, 255]`, `z ∈ [-16, 15]`. Negative `z` is allowed, so a basement can sit below the entry level.
 
@@ -72,28 +70,18 @@ Engine exporters (later) convert these to Y-up or Z-up, left-handed or right-han
 ```ts
 interface Cell {
   pos: { x: number; y: number; z: number };
-  floor: number;     // steps above level base; default 0
-  ceiling: number;   // steps above level base; default stepsPerLevel; must be > floor
-  shape: CellShape;  // default { kind: "flat" }
   surfaces?: Partial<Record<Side, MaterialId>>; // Side = north|east|south|west|up|down; missing = map default
   onEnter?: EventRef;
   onExit?: EventRef;
   tags?: string[];
   data?: Record<string, unknown>; // custom key-value data, passed through untouched
 }
-
-type CellShape =
-  | { kind: "flat" }
-  | { kind: "ramp";   rise: number; toward: Facing } // floor rises by `rise` steps toward `toward`
-  | { kind: "stairs"; rise: number; toward: Facing; treads: number };
 ```
 
-- `floor` and `ceiling` are integers relative to the level base. `floor` may be negative (a sunken floor) and `ceiling` may exceed `stepsPerLevel` (a tall room).
-- **Open vertical spaces:** a cell whose `ceiling` reaches past its level *occupies* the matching positions on the levels above. Those positions must not hold cells (validation error V-OVERLAP). Likewise, a negative `floor` occupies the positions below. That lets a chasm or a multi-story hall be one tall cell. Alternatively, it can be a stack of cells joined by open vertical edges (see §4.3), which is what you use when you need balconies or a walkable surface partway up.
-- For a ramp or stairs, `floor` is the low end. The high end is `floor + rise`, which must stay below `ceiling`.
-- A side missing from `surfaces` uses the map default material for that kind of side (`map.defaults.wall | floor | ceiling`). Defaults are also left out of the project file (`floor: 0`, `ceiling: stepsPerLevel`, flat shape), so files stay small.
+- A cell's floor is the bottom of its level and its ceiling is the top. There are no per-cell heights, ramps or stairs.
+- **Open vertical spaces:** a tall hall, a shaft or a chasm is a stack of cells on consecutive levels joined by `open` vertical edges (see §4.3). Balconies and walkways are cells on the upper level next to the open stack.
+- A side missing from `surfaces` uses the map default material for that kind of side (`map.defaults.wall | floor | ceiling`). Defaults are left out of the project file, so files stay small.
 - Definition tables (`materials`, `connectionTypes`, `propTypes`, `customTypes`, `events`, `flags`) are records keyed by id. The objects inside don't repeat the id.
-- **Risers:** when two horizontally connected cells have different floor heights, the vertical strip between them is drawn with the side material of the **higher** cell, facing the lower one. Ceiling drops between cells work the same way, using the lower ceiling's cell. Engines receive enough data to build these strips. The export also includes a derived `risers` list (§9.3) for convenience.
 
 ### 4.2 Horizontal edges
 
@@ -102,7 +90,6 @@ interface Edge {
   id?: string;           // optional, user-renamable (e.g. "gate"); needed only when targeted by id
   from: GridPos;         // canonical cell
   dir: "east" | "south" | "up"; // canonical direction (see below)
-  toZ?: number;          // z of the far cell when it isn't the default (see below)
   type: ConnectionTypeId;
   state: string;         // must be a state of the type
   onUse?: EventRef;
@@ -113,13 +100,12 @@ interface Edge {
 }
 ```
 
-- **Canonical form:** every edge is stored from its west, north or lower cell, using `dir ∈ {east, south, up}`. The editor and the importers normalize to this form, so one physical boundary always has exactly one key: `"x,y,z:dir"`, or `"x,y,z:dir>toZ"` when `toZ` is set.
-- **`toZ`:** the far cell's z. It defaults to `from.z` for a horizontal edge and `from.z + 1` for `up`, and the default is never stored. A horizontal edge with a different `toZ` joins cells on different levels, such as the top of a stair that rises a full level. An `up` edge with `toZ > z + 1` spans a tall cell.
+- **Canonical form:** every edge is stored from its west, north or lower cell, using `dir ∈ {east, south, up}`. The editor and the importers normalize to this form, so one physical boundary always has exactly one key: `"x,y,z:dir"`.
+- A horizontal edge always joins two cells on the same level; an `up` edge joins a cell to the one directly above it.
 - Openings painted by the editor have no `id`. Doors and other edges that events refer to get one, and the editor can name any edge on demand.
 - When an edge's type changes it keeps its `id` and triggers, and its state resets to the new type's `initialState`. So a door placed on an opening starts closed.
 - **No edge record = wall** (horizontal) or **solid slab** (vertical). Painting a room in the editor creates `opening` edges between its cells automatically.
 - An edge may sit on a boundary where only one side has a cell. Examples are a door into solid rock, which works as a dead end or a teleport trigger, or a fake wall. This triggers warning V-EDGE-VOID, not an error.
-- Passability between cells with different floor heights: the playtest lets you step up or down by at most `map.rules.maxStep` steps (default `1`). Ramps and stairs connect heights along their `toward` axis. Engines may use other rules, since this is only a hint that gets exported.
 
 ### 4.3 Vertical edges (between levels)
 
@@ -133,7 +119,7 @@ Vertical edges (`dir: "up"`) connect cell `(x, y, z)` to `(x, y, z+1)`. Built-in
 | `ladder` | Climbable in both directions. A cell feature can also mark the wall the ladder is on (`props.ladderSide`). |
 | `grate` | Impassable, but you can see through it. |
 
-Stairs that change level are a **tall** `stairs` cell on level `z` that rises `stepsPerLevel` steps, with `ceiling ≥ 2 × stepsPerLevel` so there is headroom at the top. It occupies the position above it on level `z+1`, so that position must be empty. Its low end joins a level-`z` neighbor through an ordinary edge. Its high end joins the level-`z+1` neighbor through a horizontal edge with `toZ: z+1`. No vertical edge is needed. The editor's **stair tool** creates the cell and both edges in one operation.
+Levels are joined only through vertical edges: ladders to climb, `open`, `pit` and `hatch` edges to fall through, and `open` edges between stacked cells for tall spaces. There are no stairs or ramps.
 
 ### 4.4 Connection types
 
@@ -228,7 +214,7 @@ interface MapEvent { // stored in map.events keyed by id
 ```ts
 type Target =
   | { kind: "edge"; id: string }
-  | { kind: "edgeAt"; cell: GridPos; dir: Direction; toZ?: number } // any direction
+  | { kind: "edgeAt"; cell: GridPos; dir: Direction } // any direction
   | { kind: "prop"; id: string }
   | { kind: "cell"; pos: GridPos }
   | { kind: "player" };
@@ -325,20 +311,18 @@ A clean, deterministic format for engines to read.
 ```jsonc
 {
   "format": "dcmm-map",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "generator": "DCMM 0.1.0",
   "map": {
     "id": "three-rooms", "name": "Three Rooms",
-    "cellSize": 1, "stepsPerLevel": 4, "stepHeight": 0.25,
+    "cellSize": 1, "levelHeight": 1,
     "bounds": { "min": {"x":1,"y":1,"z":0}, "max": {"x":7,"y":5,"z":0} },
     "start": { "cell": {"x":1,"y":2,"z":0}, "facing": "east" },
-    "rules": { "maxStep": 1 },
     "defaults": { "wall": "stone", "floor": "flagA", "ceiling": "ceiling" }
   },
   "levels": [ { "z": 0, "name": "Ground" } ],
-  "cells":   [ /* sorted by z, y, x; all defaults filled; all six surfaces; abs: {floor, ceiling} in absolute steps */ ],
+  "cells":   [ /* sorted by z, y, x; all defaults filled; all six surfaces */ ],
   "edges":   [ /* canonical form plus explicit "to" cell; sorted by from z,y,x then dir */ ],
-  "risers":  [ /* derived; see §9.3 */ ],
   "props":   [ ],
   "materials": { }, "connectionTypes": { }, "propTypes": { },
   "customTypes": { },
@@ -349,7 +333,6 @@ A clean, deterministic format for engines to read.
 Export rules:
 - Output is **deterministic**: keys and arrays are always in the same order, so diffs in version control stay clean.
 - Missing surfaces are resolved to concrete material IDs.
-- Risers are derived only where both floor (or ceiling) heights at a shared boundary are well defined. The sloped sides of a ramp produce no riser, and engines build those from the ramp's shape.
 - Unused materials and types are kept by default. Option: `pruneUnused`.
 - Editor notes are left out.
 - Validation runs first. Errors block the export, and warnings are listed but don't block it.
@@ -373,7 +356,7 @@ interface ExportResult {
 }
 ```
 
-- Exporters receive a **`ResolvedMap`**. This is a normalized, validated, read-only view with canonical edges, resolved surfaces, derived risers and helpful indexes. That way each exporter doesn't have to redo the geometry logic.
+- Exporters receive a **`ResolvedMap`**. This is a normalized, validated, read-only view with canonical edges, resolved surfaces and helpful indexes. That way each exporter doesn't have to redo the geometry logic.
 - Exporters register in `exporters/index.ts`. Adding one means writing a single module, with no changes to the editor.
 - The JSON exporter's options are `pretty` (bool), `pruneUnused` (bool) and `includePreviewTextures` (bool).
 - Importers use the same pattern later (`Importer` interface). In v1 the only importer is the `.dcmm` project file.
@@ -402,7 +385,7 @@ The bottom dock holds tabbed panels for Levels, Events, Flags, Types (connection
 
 ### 8.2 2D level view (canvas)
 - Top-down view of the current level. The levels just above and below appear ghosted, and each can be toggled.
-- The grid shows cells colored by floor material, edges drawn by type and state, props as icons, and the start marker. Height is shown as a shade or number overlay that can be toggled. Cells that occupy space from a tall neighbor appear hatched.
+- The grid shows cells colored by floor material, edges drawn by type and state, props as icons, and the start marker. Vertical connections are drawn as corner markers.
 - Mouse: left-click to apply the tool, right-click to erase or use the tool's alternate action, middle-drag or space-drag to pan, wheel to zoom.
 - When the cursor is near a cell boundary it snaps to the **edge**. Otherwise it targets the **cell**.
 
@@ -416,8 +399,6 @@ The bottom dock holds tabbed panels for Levels, Events, Flags, Types (connection
 | Erase | `E` | Removes cells, or the selected edges and props. |
 | Edge | `D` | Click a boundary to cycle through or set the active connection type (wall/opening/door/…). |
 | Material | `M` | Paints the active material onto floors, ceilings or wall faces. Shift applies it to the whole room. |
-| Height | `H` | Wheel or `+`/`−` raises or lowers the floor, and Shift does the ceiling. Drag sets a height across many cells. |
-| Ramp / Stairs | `S` | Drag in the rise direction. Can create the vertical opening at the top. |
 | Vertical edge | `U` | Sets the up or down connection (open, hatch, pit, ladder, grate). |
 | Prop | `P` | Places the active prop type. Clicking a wall face mounts it on that side. |
 | Start | `T` | Sets the start cell and facing. |
@@ -451,8 +432,6 @@ Event references use a picker with "＋ New event". Multi-selection edits the sh
 
 | Code | Severity | Rule |
 |---|---|---|
-| V-OVERLAP | error | A tall cell overlaps a cell on another level |
-| V-CEIL | error | `ceiling <= floor`, or a ramp's high end ≥ ceiling |
 | V-REF | error | An event, material, type, edge, prop or flag reference is missing |
 | V-STATE | error | An edge or prop state is not defined by its type |
 | V-START | error | There is no start, or the start is not on a cell |
@@ -462,8 +441,6 @@ Event references use a picker with "＋ New event". Multi-selection edits the sh
 | V-TYPE | error | A flag value doesn't match the flag's type, or a custom type is used in the wrong category |
 | V-BOUNDS | error | A cell or edge lies outside the map bounds |
 | V-SCHEMA | error | The project file fails schema validation on load |
-| V-GAP | warning | An edge joins cells that don't touch vertically (a vertical edge whose ceiling and floor don't meet, or a horizontal edge with no height overlap) |
-| V-STEP | warning | A passable horizontal edge has a floor step greater than `rules.maxStep` |
 | V-EDGE-VOID | warning | An edge has a cell on only one side |
 | V-UNREACH | warning | A cell can't be reached from the start (ignoring logic; teleport destinations count as reachable) |
 | V-UNUSED | info | A user-defined material, type, event or flag is never used (built-ins are exempt) |
@@ -479,10 +456,9 @@ A single **pure-TS core** (`src/core`) holds the model, operations, validation, 
 
 ### 9.2 Playtest
 - First-person, grid-locked movement with smooth interpolation, using the prototype's controls: `W/S` move, `A/D` strafe, `Q/E` turn, `Space/F` use.
-- Built with Three.js, so heights, ramps, open vertical spaces and multiple levels render correctly. This replaces the prototype's raycaster.
+- Built with Three.js, so open vertical spaces and multiple levels render correctly. This replaces the prototype's raycaster.
 - Movement rules:
   - You can pass an edge only if its state is `passable`.
-  - The floor height difference must be ≤ `maxStep`, or the move must follow a ramp/stairs axis.
   - If the floor below is `open` or `pit` with no cell beneath, you fall until you reach a floor.
   - Ladders: facing the ladder side and moving forward climbs up, and moving back climbs down.
 - Runs the full event interpreter from §5. Messages appear in an on-screen log.
@@ -490,8 +466,7 @@ A single **pure-TS core** (`src/core`) holds the model, operations, validation, 
 - The playtest runs on a **clone** of the map, so authored data is never changed. `Esc` returns to the editor. Optionally, playtest state (flags, states) can be copied into the map's initial values.
 
 ### 9.3 Mesh builder (`buildMesh(resolved)`)
-- Generates faces for floors, ceilings, walls (where there is no passable horizontal edge, or where the edge blocks sight), risers (height differences), ramps and stair treads, and edge geometry such as door panels, gate bars and hatches.
-- Derived `risers` in the export: `{ between: [GridPos, GridPos], from: steps, to: steps, material }`, in absolute steps.
+- Generates faces for floors, ceilings, walls (where there is no passable horizontal edge, or where the edge blocks sight), and edge geometry such as door panels, gate bars and hatches.
 
 ---
 
@@ -523,7 +498,7 @@ examples/          three-rooms.dcmm (port of the prototype), tower.dcmm (multi-l
 
 1. **Core model:** types, Zod schemas, canonical edges, operations with undo, validation, `ResolvedMap`, and the JSON exporter with golden tests. A port of the prototype's "Three Rooms" acts as the test fixture.
 2. **2D editor:** canvas level view, Select/Paint/Room/Erase/Edge/Material tools, Inspector, levels panel, file open/save, export dialog.
-3. **Heights and vertical:** Height, Ramp/Stairs and Vertical-edge tools; tall cells; overlap validation; ghosted levels.
+3. **Vertical:** Vertical-edge tool, stacked levels, ghosted levels.
 4. **Logic editor:** props, Events, Flags and Types panels, custom types, type libraries.
 5. **3D:** mesh builder, orbit view, then the first-person playtest with the interpreter and debug panel.
 6. **Polish:** built-in textures, a second example map, `EXPORT_FORMAT.md` for engine developers, keyboard shortcut help.
@@ -549,7 +524,7 @@ Milestone 5 details:
   - **Fired events:** a named event counts as fired (for `eventFired`) whenever its conditions passed. Only `once` events are blocked from running again.
   - **Runaway chains:** `runEvent` chains deeper than 32 stop with a warning.
 - **Mesh builder:** `render/mesh/buildMesh.ts` produces data independent of the renderer. Faces are single-sided and point into cells, which is what lets the orbit view see into rooms from outside.
-  - **Static faces:** floors, ramps, stair treads and risers with side profiles, ceilings, walls, and risers between cells.
+  - **Static faces:** floors, ceilings and walls.
   - **Dynamic parts:** doors swing, gates rise, secret walls sink, and hatches hinge open. Grates, ladders, pit rims and props are separate parts too.
 - **Three.js:** `render/three/MapScene.ts` renders both the orbit view (OrbitControls, cutaway, click picking) and first person (an eased camera with a torch light and fog). It does not use @react-three/fiber, contrary to §10. The 3D view is a lazily loaded chunk.
 
@@ -564,9 +539,8 @@ Milestone 4 details:
 - **State renames:** renaming a state (`ops.renameState`) updates the type and every edge or prop in that state. Event references to the old name are reported by validation rather than rewritten.
 
 Milestone 3 details:
-- **Height tool:** works on Floor, Ceiling or the Whole cell, in two modes: Raise/lower or Set to a value. The mouse wheel stays zoom, so `=` / `-` (with Shift for the ceiling) nudge heights instead.
-- **Ramp/Stairs tool:** a dragged run chains cells upward. When a cell's top would reach its ceiling, the ceiling is raised to leave `ceil(stepsPerLevel / 2)` steps of headroom. "Up a level" builds the full-level stair from §4.3.
-- **Vertical tool:** finds the far cell by matching heights (the cell whose floor meets this ceiling, or whose ceiling meets this floor), so it works across tall and sunken cells. It can create that cell.
+- **Vertical tool:** connects a cell to the one directly above or below it, and can create that cell.
+- **Uniform cells (format 2):** per-cell floor/ceiling heights, ramps, stairs and cross-level horizontal edges were removed. Every cell is one level tall; tall spaces are stacked cells joined by `open` edges. Format 1 files are migrated on load, dropping those fields and any cross-level edges.
 
 The 2D view in milestone 2 uses Zustand state; history uses Immer patches as specified. The editor also adds two conveniences not in §8:
 - The Connections tool cycles an edge's state when you click it again.
@@ -592,11 +566,10 @@ These are proposals and can be changed:
 
 | Question | Default |
 |---|---|
-| Steps per level | 4 (step height 0.25 cell) |
-| Vertical links | Vertical edges (`dir: "up"`) with types open, hatch, pit, ladder, grate. Stairs and ramps are cell shapes. A full-level stair is a tall stairs cell plus a horizontal edge with `toZ`. |
+| Cell size | Uniform: one cell wide, one level tall (`levelHeight` 1) |
+| Vertical links | Vertical edges (`dir: "up"`) with types open, hatch, pit, ladder, grate. No stairs or ramps. |
 | Walls | Default when no edge exists. Edges exist only for non-wall boundaries. |
 | Max map size | 256 × 256 cells × 32 levels (z −16…15) |
 | Undo depth | 200 steps |
-| Max step-up in playtest | 1 step |
 | Format versioning | Integer `formatVersion` / `schemaVersion` with ordered migrations. Additive changes need no bump. |
 | Logic editor style | Structured forms, not a node graph |

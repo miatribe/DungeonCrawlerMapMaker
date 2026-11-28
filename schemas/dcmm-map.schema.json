@@ -11,7 +11,7 @@
         },
         "schemaVersion": {
           "type": "number",
-          "const": 1
+          "const": 2
         },
         "generator": {
           "type": "string"
@@ -32,11 +32,7 @@
               "type": "number",
               "exclusiveMinimum": 0
             },
-            "stepsPerLevel": {
-              "type": "integer",
-              "exclusiveMinimum": 0
-            },
-            "stepHeight": {
+            "levelHeight": {
               "type": "number",
               "exclusiveMinimum": 0
             },
@@ -108,19 +104,6 @@
                   "type": "null"
                 }
               ]
-            },
-            "rules": {
-              "type": "object",
-              "properties": {
-                "maxStep": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              },
-              "required": [
-                "maxStep"
-              ],
-              "additionalProperties": false
             },
             "defaults": {
               "type": "object",
@@ -203,9 +186,6 @@
                                           "up",
                                           "down"
                                         ]
-                                      },
-                                      "toZ": {
-                                        "type": "integer"
                                       }
                                     },
                                     "required": [
@@ -705,11 +685,9 @@
             "id",
             "name",
             "cellSize",
-            "stepsPerLevel",
-            "stepHeight",
+            "levelHeight",
             "bounds",
             "start",
-            "rules",
             "defaults"
           ],
           "additionalProperties": false
@@ -740,94 +718,6 @@
             "properties": {
               "pos": {
                 "$ref": "#/definitions/root/properties/map/properties/bounds/anyOf/0/properties/min"
-              },
-              "floor": {
-                "type": "integer"
-              },
-              "ceiling": {
-                "type": "integer"
-              },
-              "abs": {
-                "type": "object",
-                "properties": {
-                  "floor": {
-                    "type": "integer"
-                  },
-                  "ceiling": {
-                    "type": "integer"
-                  }
-                },
-                "required": [
-                  "floor",
-                  "ceiling"
-                ],
-                "additionalProperties": false
-              },
-              "shape": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "kind": {
-                        "type": "string",
-                        "const": "flat"
-                      }
-                    },
-                    "required": [
-                      "kind"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "kind": {
-                        "type": "string",
-                        "const": "ramp"
-                      },
-                      "rise": {
-                        "type": "integer",
-                        "exclusiveMinimum": 0
-                      },
-                      "toward": {
-                        "$ref": "#/definitions/root/properties/map/properties/start/anyOf/0/properties/facing"
-                      }
-                    },
-                    "required": [
-                      "kind",
-                      "rise",
-                      "toward"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "kind": {
-                        "type": "string",
-                        "const": "stairs"
-                      },
-                      "rise": {
-                        "type": "integer",
-                        "exclusiveMinimum": 0
-                      },
-                      "toward": {
-                        "$ref": "#/definitions/root/properties/map/properties/start/anyOf/0/properties/facing"
-                      },
-                      "treads": {
-                        "type": "integer",
-                        "exclusiveMinimum": 0
-                      }
-                    },
-                    "required": [
-                      "kind",
-                      "rise",
-                      "toward",
-                      "treads"
-                    ],
-                    "additionalProperties": false
-                  }
-                ]
               },
               "surfaces": {
                 "type": "object",
@@ -876,10 +766,6 @@
             },
             "required": [
               "pos",
-              "floor",
-              "ceiling",
-              "abs",
-              "shape",
               "surfaces"
             ],
             "additionalProperties": false
@@ -935,55 +821,6 @@
               "dir",
               "type",
               "state"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "risers": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "between": {
-                "type": "array",
-                "minItems": 2,
-                "maxItems": 2,
-                "items": [
-                  {
-                    "$ref": "#/definitions/root/properties/map/properties/bounds/anyOf/0/properties/min"
-                  },
-                  {
-                    "$ref": "#/definitions/root/properties/map/properties/bounds/anyOf/0/properties/min"
-                  }
-                ]
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "floor",
-                  "ceiling"
-                ]
-              },
-              "from": {
-                "type": "integer"
-              },
-              "to": {
-                "type": "integer"
-              },
-              "material": {
-                "$ref": "#/definitions/root/properties/map/properties/id"
-              },
-              "facing": {
-                "$ref": "#/definitions/root/properties/map/properties/start/anyOf/0/properties/facing"
-              }
-            },
-            "required": [
-              "between",
-              "kind",
-              "from",
-              "to",
-              "material",
-              "facing"
             ],
             "additionalProperties": false
           }
@@ -1345,7 +1182,6 @@
         "levels",
         "cells",
         "edges",
-        "risers",
         "props",
         "materials",
         "connectionTypes",

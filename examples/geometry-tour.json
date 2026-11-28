@@ -1,13 +1,12 @@
 {
   "format": "dcmm-map",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "generator": "DCMM 0.1.0",
   "map": {
     "id": "geometry-tour",
     "name": "Geometry Tour",
     "cellSize": 1,
-    "stepsPerLevel": 4,
-    "stepHeight": 0.25,
+    "levelHeight": 1,
     "bounds": {
       "min": {
         "x": 0,
@@ -15,7 +14,7 @@
         "z": 0
       },
       "max": {
-        "x": 21,
+        "x": 13,
         "y": 4,
         "z": 1
       }
@@ -27,9 +26,6 @@
         "z": 0
       },
       "facing": "east"
-    },
-    "rules": {
-      "maxStep": 1
     },
     "defaults": {
       "wall": "stone",
@@ -57,15 +53,6 @@
         "y": 0,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -81,15 +68,6 @@
         "y": 0,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -101,24 +79,15 @@
     },
     {
       "pos": {
-        "x": 3,
+        "x": 2,
         "y": 0,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 2,
-      "abs": {
-        "floor": 0,
-        "ceiling": 2
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
         "up": "ceiling",
         "down": "flagstone"
       }
@@ -129,20 +98,11 @@
         "y": 0,
         "z": 0
       },
-      "floor": 1,
-      "ceiling": 4,
-      "abs": {
-        "floor": 1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
         "up": "ceiling",
         "down": "flagstone"
       }
@@ -153,48 +113,6 @@
         "y": 0,
         "z": 0
       },
-      "floor": 2,
-      "ceiling": 4,
-      "abs": {
-        "floor": 2,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      },
-      "onEnter": {
-        "once": true,
-        "actions": [
-          {
-            "type": "showMessage",
-            "text": "The top of the steps, two above the floor."
-          }
-        ]
-      }
-    },
-    {
-      "pos": {
-        "x": 8,
-        "y": 0,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 8,
-      "abs": {
-        "floor": 0,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -206,18 +124,9 @@
     },
     {
       "pos": {
-        "x": 9,
+        "x": 6,
         "y": 0,
         "z": 0
-      },
-      "floor": 0,
-      "ceiling": 8,
-      "abs": {
-        "floor": 0,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "brick",
@@ -227,192 +136,12 @@
         "up": "ceiling",
         "down": "flagstone"
       }
-    },
-    {
-      "pos": {
-        "x": 10,
-        "y": 0,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 8,
-      "abs": {
-        "floor": 0,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "brick",
-        "east": "brick",
-        "south": "brick",
-        "west": "brick",
-        "up": "ceiling",
-        "down": "flagstone"
-      }
-    },
-    {
-      "pos": {
-        "x": 15,
-        "y": 0,
-        "z": 0
-      },
-      "floor": -1,
-      "ceiling": 4,
-      "abs": {
-        "floor": -1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "moss",
-        "east": "moss",
-        "south": "moss",
-        "west": "moss",
-        "up": "ceiling",
-        "down": "dirt"
-      }
-    },
-    {
-      "pos": {
-        "x": 16,
-        "y": 0,
-        "z": 0
-      },
-      "floor": -2,
-      "ceiling": 4,
-      "abs": {
-        "floor": -2,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "moss",
-        "east": "moss",
-        "south": "moss",
-        "west": "moss",
-        "up": "ceiling",
-        "down": "water"
-      }
-    },
-    {
-      "pos": {
-        "x": 17,
-        "y": 0,
-        "z": 0
-      },
-      "floor": -1,
-      "ceiling": 4,
-      "abs": {
-        "floor": -1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "moss",
-        "east": "moss",
-        "south": "moss",
-        "west": "moss",
-        "up": "ceiling",
-        "down": "dirt"
-      }
-    },
-    {
-      "pos": {
-        "x": 19,
-        "y": 0,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      },
-      "onEnter": "lowerRoom"
-    },
-    {
-      "pos": {
-        "x": 20,
-        "y": 0,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      },
-      "onEnter": "lowerRoom"
-    },
-    {
-      "pos": {
-        "x": 21,
-        "y": 0,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      },
-      "onEnter": "lowerRoom"
     },
     {
       "pos": {
         "x": 0,
         "y": 1,
         "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "brick",
@@ -429,15 +158,6 @@
         "y": 1,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -451,7 +171,7 @@
         "actions": [
           {
             "type": "showMessage",
-            "text": "Geometry Tour. Walk east through one room per kind of geometry."
+            "text": "Geometry Tour. Every cell is one level tall; taller spaces are cells stacked on levels."
           }
         ]
       }
@@ -462,15 +182,6 @@
         "y": 1,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -486,31 +197,13 @@
         "y": 1,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
+        "north": "dirt",
+        "east": "dirt",
+        "south": "dirt",
+        "west": "dirt",
         "up": "ceiling",
         "down": "flagstone"
-      },
-      "onEnter": {
-        "once": true,
-        "actions": [
-          {
-            "type": "showMessage",
-            "text": "Floor and ceiling heights: steps up to a ledge (north-east), a sunken pool (south), a low alcove (north-west)."
-          }
-        ]
       }
     },
     {
@@ -519,22 +212,22 @@
         "y": 1,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
         "up": "ceiling",
         "down": "flagstone"
+      },
+      "onEnter": {
+        "once": true,
+        "actions": [
+          {
+            "type": "showMessage",
+            "text": "A hall two levels tall: each floor cell opens up into the cell above it. The ladder in the south-east niche climbs to a balcony."
+          }
+        ]
       }
     },
     {
@@ -543,20 +236,11 @@
         "y": 1,
         "z": 0
       },
-      "floor": 1,
-      "ceiling": 4,
-      "abs": {
-        "floor": 1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
         "up": "ceiling",
         "down": "flagstone"
       }
@@ -567,31 +251,13 @@
         "y": 1,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 3,
-      "abs": {
-        "floor": 0,
-        "ceiling": 3
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
-        "north": "dirt",
-        "east": "dirt",
-        "south": "dirt",
-        "west": "dirt",
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
         "up": "ceiling",
         "down": "flagstone"
-      },
-      "onEnter": {
-        "once": true,
-        "actions": [
-          {
-            "type": "showMessage",
-            "text": "A low tunnel: the ceiling is only three steps high."
-          }
-        ]
       }
     },
     {
@@ -599,15 +265,6 @@
         "x": 7,
         "y": 1,
         "z": 0
-      },
-      "floor": 0,
-      "ceiling": 3,
-      "abs": {
-        "floor": 0,
-        "ceiling": 3
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "dirt",
@@ -624,20 +281,11 @@
         "y": 1,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 8,
-      "abs": {
-        "floor": 0,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
-        "north": "brick",
-        "east": "brick",
-        "south": "brick",
-        "west": "brick",
+        "north": "dirt",
+        "east": "dirt",
+        "south": "dirt",
+        "west": "dirt",
         "up": "ceiling",
         "down": "flagstone"
       },
@@ -646,116 +294,9 @@
         "actions": [
           {
             "type": "showMessage",
-            "text": "A vaulted hall, two levels tall. The ramp south of the east end climbs a full level to a balcony."
+            "text": "Walk into the east wall to climb the ladder."
           }
         ]
-      }
-    },
-    {
-      "pos": {
-        "x": 9,
-        "y": 1,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 8,
-      "abs": {
-        "floor": 0,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "brick",
-        "east": "brick",
-        "south": "brick",
-        "west": "brick",
-        "up": "ceiling",
-        "down": "flagstone"
-      }
-    },
-    {
-      "pos": {
-        "x": 10,
-        "y": 1,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 8,
-      "abs": {
-        "floor": 0,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "brick",
-        "east": "brick",
-        "south": "brick",
-        "west": "brick",
-        "up": "ceiling",
-        "down": "flagstone"
-      }
-    },
-    {
-      "pos": {
-        "x": 11,
-        "y": 1,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "ramp",
-        "rise": 1,
-        "toward": "east"
-      },
-      "surfaces": {
-        "north": "wood",
-        "east": "wood",
-        "south": "wood",
-        "west": "wood",
-        "up": "ceiling",
-        "down": "flagstone"
-      },
-      "onEnter": {
-        "once": true,
-        "actions": [
-          {
-            "type": "showMessage",
-            "text": "A ramp up to a landing, then stairs down."
-          }
-        ]
-      }
-    },
-    {
-      "pos": {
-        "x": 12,
-        "y": 1,
-        "z": 0
-      },
-      "floor": 1,
-      "ceiling": 4,
-      "abs": {
-        "floor": 1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "wood",
-        "east": "wood",
-        "south": "wood",
-        "west": "wood",
-        "up": "ceiling",
-        "down": "flagstone"
       }
     },
     {
@@ -764,207 +305,11 @@
         "y": 1,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "stairs",
-        "rise": 1,
-        "toward": "west",
-        "treads": 4
-      },
-      "surfaces": {
-        "north": "wood",
-        "east": "wood",
-        "south": "wood",
-        "west": "wood",
-        "up": "ceiling",
-        "down": "flagstone"
-      }
-    },
-    {
-      "pos": {
-        "x": 14,
-        "y": 1,
-        "z": 0
-      },
-      "floor": -1,
-      "ceiling": 4,
-      "abs": {
-        "floor": -1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "stairs",
-        "rise": 1,
-        "toward": "west",
-        "treads": 4
-      },
-      "surfaces": {
-        "north": "wood",
-        "east": "wood",
-        "south": "wood",
-        "west": "wood",
-        "up": "ceiling",
-        "down": "flagstone"
-      }
-    },
-    {
-      "pos": {
-        "x": 15,
-        "y": 1,
-        "z": 0
-      },
-      "floor": -1,
-      "ceiling": 4,
-      "abs": {
-        "floor": -1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "moss",
         "east": "moss",
         "south": "moss",
         "west": "moss",
-        "up": "ceiling",
-        "down": "dirt"
-      },
-      "onEnter": {
-        "once": true,
-        "actions": [
-          {
-            "type": "showMessage",
-            "text": "A sunken grotto with a deeper pool. The stairs to the east climb a full level."
-          }
-        ]
-      }
-    },
-    {
-      "pos": {
-        "x": 16,
-        "y": 1,
-        "z": 0
-      },
-      "floor": -1,
-      "ceiling": 4,
-      "abs": {
-        "floor": -1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "moss",
-        "east": "moss",
-        "south": "moss",
-        "west": "moss",
-        "up": "ceiling",
-        "down": "dirt"
-      }
-    },
-    {
-      "pos": {
-        "x": 17,
-        "y": 1,
-        "z": 0
-      },
-      "floor": -1,
-      "ceiling": 4,
-      "abs": {
-        "floor": -1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "moss",
-        "east": "moss",
-        "south": "moss",
-        "west": "moss",
-        "up": "ceiling",
-        "down": "dirt"
-      }
-    },
-    {
-      "pos": {
-        "x": 18,
-        "y": 1,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 8,
-      "abs": {
-        "floor": 0,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "stairs",
-        "rise": 4,
-        "toward": "east",
-        "treads": 8
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      }
-    },
-    {
-      "pos": {
-        "x": 20,
-        "y": 1,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      },
-      "onEnter": "lowerRoom"
-    },
-    {
-      "pos": {
-        "x": 21,
-        "y": 1,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
         "up": "ceiling",
         "down": "flagstone"
       },
@@ -975,15 +320,6 @@
         "x": 0,
         "y": 2,
         "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "brick",
@@ -1000,15 +336,6 @@
         "y": 2,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -1020,24 +347,15 @@
     },
     {
       "pos": {
-        "x": 3,
+        "x": 2,
         "y": 2,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
         "up": "ceiling",
         "down": "flagstone"
       }
@@ -1048,22 +366,13 @@
         "y": 2,
         "z": 0
       },
-      "floor": -1,
-      "ceiling": 4,
-      "abs": {
-        "floor": -1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
         "up": "ceiling",
-        "down": "water"
+        "down": "flagstone"
       }
     },
     {
@@ -1072,14 +381,99 @@
         "y": 2,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
+      "surfaces": {
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
+        "up": "ceiling",
+        "down": "flagstone"
+      }
+    },
+    {
+      "pos": {
+        "x": 6,
+        "y": 2,
+        "z": 0
       },
-      "shape": {
-        "kind": "flat"
+      "surfaces": {
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
+        "up": "ceiling",
+        "down": "flagstone"
+      }
+    },
+    {
+      "pos": {
+        "x": 10,
+        "y": 2,
+        "z": 0
+      },
+      "surfaces": {
+        "north": "moss",
+        "east": "moss",
+        "south": "moss",
+        "west": "moss",
+        "up": "ceiling",
+        "down": "flagstone"
+      },
+      "onEnter": "lowerRoom"
+    },
+    {
+      "pos": {
+        "x": 11,
+        "y": 2,
+        "z": 0
+      },
+      "surfaces": {
+        "north": "moss",
+        "east": "moss",
+        "south": "moss",
+        "west": "moss",
+        "up": "ceiling",
+        "down": "flagstone"
+      },
+      "onEnter": "lowerRoom"
+    },
+    {
+      "pos": {
+        "x": 12,
+        "y": 2,
+        "z": 0
+      },
+      "surfaces": {
+        "north": "moss",
+        "east": "moss",
+        "south": "moss",
+        "west": "moss",
+        "up": "ceiling",
+        "down": "flagstone"
+      },
+      "onEnter": "lowerRoom"
+    },
+    {
+      "pos": {
+        "x": 13,
+        "y": 2,
+        "z": 0
+      },
+      "surfaces": {
+        "north": "moss",
+        "east": "moss",
+        "south": "moss",
+        "west": "moss",
+        "up": "ceiling",
+        "down": "flagstone"
+      },
+      "onEnter": "lowerRoom"
+    },
+    {
+      "pos": {
+        "x": 6,
+        "y": 3,
+        "z": 0
       },
       "surfaces": {
         "north": "stone",
@@ -1092,18 +486,137 @@
     },
     {
       "pos": {
-        "x": 8,
-        "y": 2,
+        "x": 10,
+        "y": 3,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 8,
-      "abs": {
-        "floor": 0,
-        "ceiling": 8
+      "surfaces": {
+        "north": "moss",
+        "east": "moss",
+        "south": "moss",
+        "west": "moss",
+        "up": "ceiling",
+        "down": "flagstone"
       },
-      "shape": {
-        "kind": "flat"
+      "onEnter": "lowerRoom"
+    },
+    {
+      "pos": {
+        "x": 11,
+        "y": 3,
+        "z": 0
+      },
+      "surfaces": {
+        "north": "moss",
+        "east": "moss",
+        "south": "moss",
+        "west": "moss",
+        "up": "ceiling",
+        "down": "flagstone"
+      },
+      "onEnter": "lowerRoom"
+    },
+    {
+      "pos": {
+        "x": 12,
+        "y": 3,
+        "z": 0
+      },
+      "surfaces": {
+        "north": "moss",
+        "east": "moss",
+        "south": "moss",
+        "west": "moss",
+        "up": "ceiling",
+        "down": "flagstone"
+      },
+      "onEnter": "lowerRoom"
+    },
+    {
+      "pos": {
+        "x": 13,
+        "y": 3,
+        "z": 0
+      },
+      "surfaces": {
+        "north": "moss",
+        "east": "moss",
+        "south": "moss",
+        "west": "moss",
+        "up": "ceiling",
+        "down": "flagstone"
+      },
+      "onEnter": "lowerRoom"
+    },
+    {
+      "pos": {
+        "x": 10,
+        "y": 4,
+        "z": 0
+      },
+      "surfaces": {
+        "north": "moss",
+        "east": "moss",
+        "south": "moss",
+        "west": "moss",
+        "up": "ceiling",
+        "down": "flagstone"
+      },
+      "onEnter": "lowerRoom"
+    },
+    {
+      "pos": {
+        "x": 11,
+        "y": 4,
+        "z": 0
+      },
+      "surfaces": {
+        "north": "moss",
+        "east": "moss",
+        "south": "moss",
+        "west": "moss",
+        "up": "ceiling",
+        "down": "flagstone"
+      },
+      "onEnter": "lowerRoom"
+    },
+    {
+      "pos": {
+        "x": 12,
+        "y": 4,
+        "z": 0
+      },
+      "surfaces": {
+        "north": "moss",
+        "east": "moss",
+        "south": "moss",
+        "west": "moss",
+        "up": "ceiling",
+        "down": "flagstone"
+      },
+      "onEnter": "lowerRoom"
+    },
+    {
+      "pos": {
+        "x": 13,
+        "y": 4,
+        "z": 0
+      },
+      "surfaces": {
+        "north": "moss",
+        "east": "moss",
+        "south": "moss",
+        "west": "moss",
+        "up": "ceiling",
+        "down": "flagstone"
+      },
+      "onEnter": "lowerRoom"
+    },
+    {
+      "pos": {
+        "x": 4,
+        "y": 0,
+        "z": 1
       },
       "surfaces": {
         "north": "brick",
@@ -1112,291 +625,232 @@
         "west": "brick",
         "up": "ceiling",
         "down": "flagstone"
+      }
+    },
+    {
+      "pos": {
+        "x": 5,
+        "y": 0,
+        "z": 1
+      },
+      "surfaces": {
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
+        "up": "ceiling",
+        "down": "flagstone"
+      }
+    },
+    {
+      "pos": {
+        "x": 6,
+        "y": 0,
+        "z": 1
+      },
+      "surfaces": {
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
+        "up": "ceiling",
+        "down": "flagstone"
+      }
+    },
+    {
+      "pos": {
+        "x": 4,
+        "y": 1,
+        "z": 1
+      },
+      "surfaces": {
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
+        "up": "ceiling",
+        "down": "flagstone"
+      }
+    },
+    {
+      "pos": {
+        "x": 5,
+        "y": 1,
+        "z": 1
+      },
+      "surfaces": {
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
+        "up": "ceiling",
+        "down": "flagstone"
+      }
+    },
+    {
+      "pos": {
+        "x": 6,
+        "y": 1,
+        "z": 1
+      },
+      "surfaces": {
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
+        "up": "ceiling",
+        "down": "flagstone"
+      }
+    },
+    {
+      "pos": {
+        "x": 8,
+        "y": 1,
+        "z": 1
+      },
+      "surfaces": {
+        "north": "stone",
+        "east": "stone",
+        "south": "stone",
+        "west": "stone",
+        "up": "ceiling",
+        "down": "wood"
       }
     },
     {
       "pos": {
         "x": 9,
-        "y": 2,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 8,
-      "abs": {
-        "floor": 0,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "brick",
-        "east": "brick",
-        "south": "brick",
-        "west": "brick",
-        "up": "ceiling",
-        "down": "flagstone"
-      }
-    },
-    {
-      "pos": {
-        "x": 10,
-        "y": 2,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 8,
-      "abs": {
-        "floor": 0,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "brick",
-        "east": "brick",
-        "south": "brick",
-        "west": "brick",
-        "up": "ceiling",
-        "down": "flagstone"
-      }
-    },
-    {
-      "pos": {
-        "x": 15,
-        "y": 2,
-        "z": 0
-      },
-      "floor": -1,
-      "ceiling": 4,
-      "abs": {
-        "floor": -1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "moss",
-        "east": "moss",
-        "south": "moss",
-        "west": "moss",
-        "up": "ceiling",
-        "down": "dirt"
-      }
-    },
-    {
-      "pos": {
-        "x": 16,
-        "y": 2,
-        "z": 0
-      },
-      "floor": -1,
-      "ceiling": 4,
-      "abs": {
-        "floor": -1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "moss",
-        "east": "moss",
-        "south": "moss",
-        "west": "moss",
-        "up": "ceiling",
-        "down": "dirt"
-      }
-    },
-    {
-      "pos": {
-        "x": 17,
-        "y": 2,
-        "z": 0
-      },
-      "floor": -1,
-      "ceiling": 4,
-      "abs": {
-        "floor": -1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "moss",
-        "east": "moss",
-        "south": "moss",
-        "west": "moss",
-        "up": "ceiling",
-        "down": "dirt"
-      }
-    },
-    {
-      "pos": {
-        "x": 19,
-        "y": 2,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      },
-      "onEnter": "lowerRoom"
-    },
-    {
-      "pos": {
-        "x": 20,
-        "y": 2,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      },
-      "onEnter": "lowerRoom"
-    },
-    {
-      "pos": {
-        "x": 21,
-        "y": 2,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      },
-      "onEnter": "lowerRoom"
-    },
-    {
-      "pos": {
-        "x": 8,
-        "y": 3,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      }
-    },
-    {
-      "pos": {
-        "x": 10,
-        "y": 3,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 8,
-      "abs": {
-        "floor": 0,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "ramp",
-        "rise": 4,
-        "toward": "south"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      }
-    },
-    {
-      "pos": {
-        "x": 8,
-        "y": 4,
-        "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      }
-    },
-    {
-      "pos": {
-        "x": 19,
-        "y": 0,
+        "y": 1,
         "z": 1
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 4,
-        "ceiling": 8
+      "surfaces": {
+        "north": "stone",
+        "east": "stone",
+        "south": "stone",
+        "west": "stone",
+        "up": "ceiling",
+        "down": "wood"
+      }
+    },
+    {
+      "pos": {
+        "x": 10,
+        "y": 1,
+        "z": 1
       },
-      "shape": {
-        "kind": "flat"
+      "surfaces": {
+        "north": "stone",
+        "east": "stone",
+        "south": "stone",
+        "west": "stone",
+        "up": "ceiling",
+        "down": "wood"
+      },
+      "onEnter": {
+        "once": true,
+        "actions": [
+          {
+            "type": "showMessage",
+            "text": "The upper room. Along its south side the floor has a grate, an open shaft, a trapdoor (use the lever) and a pit. The ladder in the north-east corner comes up from the room below."
+          }
+        ]
+      }
+    },
+    {
+      "pos": {
+        "x": 11,
+        "y": 1,
+        "z": 1
+      },
+      "surfaces": {
+        "north": "stone",
+        "east": "stone",
+        "south": "stone",
+        "west": "stone",
+        "up": "ceiling",
+        "down": "wood"
+      }
+    },
+    {
+      "pos": {
+        "x": 12,
+        "y": 1,
+        "z": 1
+      },
+      "surfaces": {
+        "north": "stone",
+        "east": "stone",
+        "south": "stone",
+        "west": "stone",
+        "up": "ceiling",
+        "down": "wood"
+      }
+    },
+    {
+      "pos": {
+        "x": 13,
+        "y": 1,
+        "z": 1
+      },
+      "surfaces": {
+        "north": "stone",
+        "east": "stone",
+        "south": "stone",
+        "west": "stone",
+        "up": "ceiling",
+        "down": "wood"
+      }
+    },
+    {
+      "pos": {
+        "x": 4,
+        "y": 2,
+        "z": 1
+      },
+      "surfaces": {
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
+        "up": "ceiling",
+        "down": "flagstone"
+      }
+    },
+    {
+      "pos": {
+        "x": 5,
+        "y": 2,
+        "z": 1
+      },
+      "surfaces": {
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
+        "up": "ceiling",
+        "down": "flagstone"
+      }
+    },
+    {
+      "pos": {
+        "x": 6,
+        "y": 2,
+        "z": 1
+      },
+      "surfaces": {
+        "north": "brick",
+        "east": "brick",
+        "south": "brick",
+        "west": "brick",
+        "up": "ceiling",
+        "down": "flagstone"
+      }
+    },
+    {
+      "pos": {
+        "x": 10,
+        "y": 2,
+        "z": 1
       },
       "surfaces": {
         "north": "stone",
@@ -1418,18 +872,9 @@
     },
     {
       "pos": {
-        "x": 20,
-        "y": 0,
+        "x": 11,
+        "y": 2,
         "z": 1
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 4,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "stone",
@@ -1442,18 +887,9 @@
     },
     {
       "pos": {
-        "x": 21,
-        "y": 0,
+        "x": 12,
+        "y": 2,
         "z": 1
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 4,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "stone",
@@ -1466,18 +902,54 @@
     },
     {
       "pos": {
-        "x": 19,
-        "y": 1,
+        "x": 13,
+        "y": 2,
         "z": 1
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 4,
-        "ceiling": 8
+      "surfaces": {
+        "north": "stone",
+        "east": "stone",
+        "south": "stone",
+        "west": "stone",
+        "up": "ceiling",
+        "down": "wood"
+      }
+    },
+    {
+      "pos": {
+        "x": 4,
+        "y": 3,
+        "z": 1
       },
-      "shape": {
-        "kind": "flat"
+      "surfaces": {
+        "north": "stone",
+        "east": "stone",
+        "south": "stone",
+        "west": "stone",
+        "up": "ceiling",
+        "down": "wood"
+      }
+    },
+    {
+      "pos": {
+        "x": 5,
+        "y": 3,
+        "z": 1
+      },
+      "surfaces": {
+        "north": "stone",
+        "east": "stone",
+        "south": "stone",
+        "west": "stone",
+        "up": "ceiling",
+        "down": "wood"
+      }
+    },
+    {
+      "pos": {
+        "x": 6,
+        "y": 3,
+        "z": 1
       },
       "surfaces": {
         "north": "stone",
@@ -1492,208 +964,7 @@
         "actions": [
           {
             "type": "showMessage",
-            "text": "The upper room. Its floor has a grate (north-west), a trapdoor (north-east, use the lever), a pit (east) and an open shaft (south)."
-          }
-        ]
-      }
-    },
-    {
-      "pos": {
-        "x": 20,
-        "y": 1,
-        "z": 1
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 4,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "wood"
-      }
-    },
-    {
-      "pos": {
-        "x": 21,
-        "y": 1,
-        "z": 1
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 4,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "wood"
-      }
-    },
-    {
-      "pos": {
-        "x": 19,
-        "y": 2,
-        "z": 1
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 4,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "wood"
-      }
-    },
-    {
-      "pos": {
-        "x": 20,
-        "y": 2,
-        "z": 1
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 4,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "wood"
-      }
-    },
-    {
-      "pos": {
-        "x": 21,
-        "y": 2,
-        "z": 1
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 4,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "wood"
-      }
-    },
-    {
-      "pos": {
-        "x": 8,
-        "y": 4,
-        "z": 1
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 4,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      }
-    },
-    {
-      "pos": {
-        "x": 9,
-        "y": 4,
-        "z": 1
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 4,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      }
-    },
-    {
-      "pos": {
-        "x": 10,
-        "y": 4,
-        "z": 1
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 4,
-        "ceiling": 8
-      },
-      "shape": {
-        "kind": "flat"
-      },
-      "surfaces": {
-        "north": "stone",
-        "east": "stone",
-        "south": "stone",
-        "west": "stone",
-        "up": "ceiling",
-        "down": "flagstone"
-      },
-      "onEnter": {
-        "once": true,
-        "actions": [
-          {
-            "type": "showMessage",
-            "text": "The balcony. Its west end has a pit back down to the hall."
+            "text": "The balcony. Step north off it and you drop back to the hall floor."
           }
         ]
       }
@@ -1737,6 +1008,21 @@
         "z": 0
       },
       "to": {
+        "x": 2,
+        "y": 0,
+        "z": 0
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 1,
+        "y": 0,
+        "z": 0
+      },
+      "to": {
         "x": 1,
         "y": 1,
         "z": 0
@@ -1747,27 +1033,12 @@
     },
     {
       "from": {
-        "x": 3,
+        "x": 2,
         "y": 0,
         "z": 0
       },
       "to": {
-        "x": 4,
-        "y": 0,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 3,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 3,
+        "x": 2,
         "y": 1,
         "z": 0
       },
@@ -1807,207 +1078,27 @@
     },
     {
       "from": {
-        "x": 5,
+        "x": 4,
         "y": 0,
         "z": 0
       },
       "to": {
-        "x": 5,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 8,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 9,
-        "y": 0,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 8,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 8,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 9,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 10,
-        "y": 0,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 9,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 9,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 10,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 10,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 15,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 16,
-        "y": 0,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 15,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 15,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 16,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 17,
-        "y": 0,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 16,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 16,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 17,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 17,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 19,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 20,
-        "y": 0,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 19,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 19,
+        "x": 4,
         "y": 0,
         "z": 1
       },
       "dir": "up",
-      "type": "grate",
-      "state": "closed"
+      "type": "open",
+      "state": "open"
     },
     {
       "from": {
-        "x": 20,
+        "x": 5,
         "y": 0,
         "z": 0
       },
       "to": {
-        "x": 21,
+        "x": 6,
         "y": 0,
         "z": 0
       },
@@ -2017,12 +1108,12 @@
     },
     {
       "from": {
-        "x": 20,
+        "x": 5,
         "y": 0,
         "z": 0
       },
       "to": {
-        "x": 20,
+        "x": 5,
         "y": 1,
         "z": 0
       },
@@ -2032,34 +1123,48 @@
     },
     {
       "from": {
-        "x": 21,
+        "x": 5,
         "y": 0,
         "z": 0
       },
       "to": {
-        "x": 21,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "id": "hatch",
-      "from": {
-        "x": 21,
-        "y": 0,
-        "z": 0
-      },
-      "to": {
-        "x": 21,
+        "x": 5,
         "y": 0,
         "z": 1
       },
       "dir": "up",
-      "type": "hatch",
-      "state": "closed"
+      "type": "open",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 6,
+        "y": 0,
+        "z": 0
+      },
+      "to": {
+        "x": 6,
+        "y": 1,
+        "z": 0
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 6,
+        "y": 0,
+        "z": 0
+      },
+      "to": {
+        "x": 6,
+        "y": 0,
+        "z": 1
+      },
+      "dir": "up",
+      "type": "open",
+      "state": "open"
     },
     {
       "from": {
@@ -2138,6 +1243,21 @@
     },
     {
       "from": {
+        "x": 2,
+        "y": 1,
+        "z": 0
+      },
+      "to": {
+        "x": 2,
+        "y": 2,
+        "z": 0
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
         "x": 3,
         "y": 1,
         "z": 0
@@ -2153,21 +1273,6 @@
     },
     {
       "from": {
-        "x": 3,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 3,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
         "x": 4,
         "y": 1,
         "z": 0
@@ -2198,388 +1303,28 @@
     },
     {
       "from": {
-        "x": 5,
+        "x": 4,
         "y": 1,
         "z": 0
       },
       "to": {
-        "x": 6,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 5,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 5,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 6,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 7,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 7,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 8,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 8,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 9,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 8,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 8,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 9,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 10,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 9,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 9,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 10,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 11,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 10,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 10,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 11,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 12,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 12,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 13,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 13,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 14,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 14,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 15,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 15,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 16,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 15,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 15,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 16,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 17,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 16,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 16,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 17,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 18,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 17,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 17,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 18,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 19,
-        "y": 1,
-        "z": 1
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 20,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 21,
-        "y": 1,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 20,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 20,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 21,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 21,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 21,
-        "y": 1,
-        "z": 0
-      },
-      "to": {
-        "x": 21,
+        "x": 4,
         "y": 1,
         "z": 1
       },
       "dir": "up",
-      "type": "pit",
+      "type": "open",
       "state": "open"
     },
     {
       "from": {
-        "x": 0,
-        "y": 2,
+        "x": 5,
+        "y": 1,
         "z": 0
       },
       "to": {
-        "x": 1,
-        "y": 2,
+        "x": 6,
+        "y": 1,
         "z": 0
       },
       "dir": "east",
@@ -2588,23 +1333,8 @@
     },
     {
       "from": {
-        "x": 3,
-        "y": 2,
-        "z": 0
-      },
-      "to": {
-        "x": 4,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 4,
-        "y": 2,
+        "x": 5,
+        "y": 1,
         "z": 0
       },
       "to": {
@@ -2612,34 +1342,49 @@
         "y": 2,
         "z": 0
       },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 5,
+        "y": 1,
+        "z": 0
+      },
+      "to": {
+        "x": 5,
+        "y": 1,
+        "z": 1
+      },
+      "dir": "up",
+      "type": "open",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 6,
+        "y": 1,
+        "z": 0
+      },
+      "to": {
+        "x": 7,
+        "y": 1,
+        "z": 0
+      },
       "dir": "east",
       "type": "opening",
       "state": "open"
     },
     {
       "from": {
-        "x": 8,
-        "y": 2,
+        "x": 6,
+        "y": 1,
         "z": 0
       },
       "to": {
-        "x": 9,
+        "x": 6,
         "y": 2,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 8,
-        "y": 2,
-        "z": 0
-      },
-      "to": {
-        "x": 8,
-        "y": 3,
         "z": 0
       },
       "dir": "south",
@@ -2648,13 +1393,28 @@
     },
     {
       "from": {
-        "x": 9,
-        "y": 2,
+        "x": 6,
+        "y": 1,
         "z": 0
       },
       "to": {
-        "x": 10,
-        "y": 2,
+        "x": 6,
+        "y": 1,
+        "z": 1
+      },
+      "dir": "up",
+      "type": "open",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 7,
+        "y": 1,
+        "z": 0
+      },
+      "to": {
+        "x": 8,
+        "y": 1,
         "z": 0
       },
       "dir": "east",
@@ -2663,73 +1423,13 @@
     },
     {
       "from": {
-        "x": 10,
-        "y": 2,
+        "x": 8,
+        "y": 1,
         "z": 0
       },
       "to": {
-        "x": 10,
-        "y": 3,
-        "z": 0
-      },
-      "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 15,
-        "y": 2,
-        "z": 0
-      },
-      "to": {
-        "x": 16,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 16,
-        "y": 2,
-        "z": 0
-      },
-      "to": {
-        "x": 17,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 19,
-        "y": 2,
-        "z": 0
-      },
-      "to": {
-        "x": 20,
-        "y": 2,
-        "z": 0
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 19,
-        "y": 2,
-        "z": 0
-      },
-      "to": {
-        "x": 19,
-        "y": 2,
+        "x": 8,
+        "y": 1,
         "z": 1
       },
       "dir": "up",
@@ -2738,12 +1438,42 @@
     },
     {
       "from": {
-        "x": 20,
+        "x": 13,
+        "y": 1,
+        "z": 0
+      },
+      "to": {
+        "x": 13,
+        "y": 2,
+        "z": 0
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 13,
+        "y": 1,
+        "z": 0
+      },
+      "to": {
+        "x": 13,
+        "y": 1,
+        "z": 1
+      },
+      "dir": "up",
+      "type": "ladder",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 0,
         "y": 2,
         "z": 0
       },
       "to": {
-        "x": 21,
+        "x": 1,
         "y": 2,
         "z": 0
       },
@@ -2753,12 +1483,42 @@
     },
     {
       "from": {
-        "x": 20,
+        "x": 1,
         "y": 2,
         "z": 0
       },
       "to": {
-        "x": 20,
+        "x": 2,
+        "y": 2,
+        "z": 0
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 4,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 5,
+        "y": 2,
+        "z": 0
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 4,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 4,
         "y": 2,
         "z": 1
       },
@@ -2768,43 +1528,224 @@
     },
     {
       "from": {
-        "x": 8,
-        "y": 3,
+        "x": 5,
+        "y": 2,
         "z": 0
       },
       "to": {
-        "x": 8,
-        "y": 4,
+        "x": 6,
+        "y": 2,
         "z": 0
       },
-      "dir": "south",
+      "dir": "east",
       "type": "opening",
       "state": "open"
     },
     {
       "from": {
-        "x": 10,
-        "y": 3,
+        "x": 5,
+        "y": 2,
         "z": 0
       },
       "to": {
-        "x": 10,
-        "y": 4,
+        "x": 5,
+        "y": 2,
         "z": 1
       },
+      "dir": "up",
+      "type": "open",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 6,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 6,
+        "y": 3,
+        "z": 0
+      },
       "dir": "south",
       "type": "opening",
       "state": "open"
     },
     {
       "from": {
-        "x": 8,
-        "y": 4,
+        "x": 6,
+        "y": 2,
         "z": 0
       },
       "to": {
-        "x": 8,
-        "y": 4,
+        "x": 6,
+        "y": 2,
+        "z": 1
+      },
+      "dir": "up",
+      "type": "open",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 10,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 11,
+        "y": 2,
+        "z": 0
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 10,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 10,
+        "y": 3,
+        "z": 0
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 10,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 10,
+        "y": 2,
+        "z": 1
+      },
+      "dir": "up",
+      "type": "grate",
+      "state": "closed"
+    },
+    {
+      "from": {
+        "x": 11,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 12,
+        "y": 2,
+        "z": 0
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 11,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 11,
+        "y": 3,
+        "z": 0
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 11,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 11,
+        "y": 2,
+        "z": 1
+      },
+      "dir": "up",
+      "type": "open",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 12,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 13,
+        "y": 2,
+        "z": 0
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 12,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 12,
+        "y": 3,
+        "z": 0
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "id": "hatch",
+      "from": {
+        "x": 12,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 12,
+        "y": 2,
+        "z": 1
+      },
+      "dir": "up",
+      "type": "hatch",
+      "state": "closed"
+    },
+    {
+      "from": {
+        "x": 13,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 13,
+        "y": 3,
+        "z": 0
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 13,
+        "y": 2,
+        "z": 0
+      },
+      "to": {
+        "x": 13,
+        "y": 2,
         "z": 1
       },
       "dir": "up",
@@ -2813,12 +1754,177 @@
     },
     {
       "from": {
-        "x": 19,
+        "x": 6,
+        "y": 3,
+        "z": 0
+      },
+      "to": {
+        "x": 6,
+        "y": 3,
+        "z": 1
+      },
+      "dir": "up",
+      "type": "ladder",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 10,
+        "y": 3,
+        "z": 0
+      },
+      "to": {
+        "x": 11,
+        "y": 3,
+        "z": 0
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 10,
+        "y": 3,
+        "z": 0
+      },
+      "to": {
+        "x": 10,
+        "y": 4,
+        "z": 0
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 11,
+        "y": 3,
+        "z": 0
+      },
+      "to": {
+        "x": 12,
+        "y": 3,
+        "z": 0
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 11,
+        "y": 3,
+        "z": 0
+      },
+      "to": {
+        "x": 11,
+        "y": 4,
+        "z": 0
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 12,
+        "y": 3,
+        "z": 0
+      },
+      "to": {
+        "x": 13,
+        "y": 3,
+        "z": 0
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 12,
+        "y": 3,
+        "z": 0
+      },
+      "to": {
+        "x": 12,
+        "y": 4,
+        "z": 0
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 13,
+        "y": 3,
+        "z": 0
+      },
+      "to": {
+        "x": 13,
+        "y": 4,
+        "z": 0
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 10,
+        "y": 4,
+        "z": 0
+      },
+      "to": {
+        "x": 11,
+        "y": 4,
+        "z": 0
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 11,
+        "y": 4,
+        "z": 0
+      },
+      "to": {
+        "x": 12,
+        "y": 4,
+        "z": 0
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 12,
+        "y": 4,
+        "z": 0
+      },
+      "to": {
+        "x": 13,
+        "y": 4,
+        "z": 0
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
+    },
+    {
+      "from": {
+        "x": 4,
         "y": 0,
         "z": 1
       },
       "to": {
-        "x": 20,
+        "x": 5,
         "y": 0,
         "z": 1
       },
@@ -2828,12 +1934,12 @@
     },
     {
       "from": {
-        "x": 19,
+        "x": 4,
         "y": 0,
         "z": 1
       },
       "to": {
-        "x": 19,
+        "x": 4,
         "y": 1,
         "z": 1
       },
@@ -2843,12 +1949,12 @@
     },
     {
       "from": {
-        "x": 20,
+        "x": 5,
         "y": 0,
         "z": 1
       },
       "to": {
-        "x": 21,
+        "x": 6,
         "y": 0,
         "z": 1
       },
@@ -2858,12 +1964,12 @@
     },
     {
       "from": {
-        "x": 20,
+        "x": 5,
         "y": 0,
         "z": 1
       },
       "to": {
-        "x": 20,
+        "x": 5,
         "y": 1,
         "z": 1
       },
@@ -2873,12 +1979,12 @@
     },
     {
       "from": {
-        "x": 21,
+        "x": 6,
         "y": 0,
         "z": 1
       },
       "to": {
-        "x": 21,
+        "x": 6,
         "y": 1,
         "z": 1
       },
@@ -2888,12 +1994,12 @@
     },
     {
       "from": {
-        "x": 19,
+        "x": 4,
         "y": 1,
         "z": 1
       },
       "to": {
-        "x": 20,
+        "x": 5,
         "y": 1,
         "z": 1
       },
@@ -2903,12 +2009,12 @@
     },
     {
       "from": {
-        "x": 19,
+        "x": 4,
         "y": 1,
         "z": 1
       },
       "to": {
-        "x": 19,
+        "x": 4,
         "y": 2,
         "z": 1
       },
@@ -2918,12 +2024,12 @@
     },
     {
       "from": {
-        "x": 20,
+        "x": 5,
         "y": 1,
         "z": 1
       },
       "to": {
-        "x": 21,
+        "x": 6,
         "y": 1,
         "z": 1
       },
@@ -2933,12 +2039,12 @@
     },
     {
       "from": {
-        "x": 20,
+        "x": 5,
         "y": 1,
         "z": 1
       },
       "to": {
-        "x": 20,
+        "x": 5,
         "y": 2,
         "z": 1
       },
@@ -2948,58 +2054,28 @@
     },
     {
       "from": {
-        "x": 21,
+        "x": 6,
         "y": 1,
         "z": 1
       },
       "to": {
-        "x": 21,
+        "x": 6,
         "y": 2,
         "z": 1
       },
       "dir": "south",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 19,
-        "y": 2,
-        "z": 1
-      },
-      "to": {
-        "x": 20,
-        "y": 2,
-        "z": 1
-      },
-      "dir": "east",
-      "type": "opening",
-      "state": "open"
-    },
-    {
-      "from": {
-        "x": 20,
-        "y": 2,
-        "z": 1
-      },
-      "to": {
-        "x": 21,
-        "y": 2,
-        "z": 1
-      },
-      "dir": "east",
       "type": "opening",
       "state": "open"
     },
     {
       "from": {
         "x": 8,
-        "y": 4,
+        "y": 1,
         "z": 1
       },
       "to": {
         "x": 9,
-        "y": 4,
+        "y": 1,
         "z": 1
       },
       "dir": "east",
@@ -3009,418 +2085,272 @@
     {
       "from": {
         "x": 9,
-        "y": 4,
+        "y": 1,
         "z": 1
       },
       "to": {
         "x": 10,
-        "y": 4,
+        "y": 1,
         "z": 1
       },
       "dir": "east",
       "type": "opening",
       "state": "open"
-    }
-  ],
-  "risers": [
-    {
-      "between": [
-        {
-          "x": 3,
-          "y": 0,
-          "z": 0
-        },
-        {
-          "x": 4,
-          "y": 0,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": 0,
-      "to": 1,
-      "material": "stone",
-      "facing": "west"
     },
     {
-      "between": [
-        {
-          "x": 3,
-          "y": 0,
-          "z": 0
-        },
-        {
-          "x": 4,
-          "y": 0,
-          "z": 0
-        }
-      ],
-      "kind": "ceiling",
-      "from": 2,
-      "to": 4,
-      "material": "stone",
-      "facing": "east"
+      "from": {
+        "x": 10,
+        "y": 1,
+        "z": 1
+      },
+      "to": {
+        "x": 11,
+        "y": 1,
+        "z": 1
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 3,
-          "y": 0,
-          "z": 0
-        },
-        {
-          "x": 3,
-          "y": 1,
-          "z": 0
-        }
-      ],
-      "kind": "ceiling",
-      "from": 2,
-      "to": 4,
-      "material": "stone",
-      "facing": "south"
+      "from": {
+        "x": 10,
+        "y": 1,
+        "z": 1
+      },
+      "to": {
+        "x": 10,
+        "y": 2,
+        "z": 1
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 4,
-          "y": 0,
-          "z": 0
-        },
-        {
-          "x": 5,
-          "y": 0,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": 1,
-      "to": 2,
-      "material": "stone",
-      "facing": "west"
+      "from": {
+        "x": 11,
+        "y": 1,
+        "z": 1
+      },
+      "to": {
+        "x": 12,
+        "y": 1,
+        "z": 1
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 4,
-          "y": 0,
-          "z": 0
-        },
-        {
-          "x": 4,
-          "y": 1,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": 0,
-      "to": 1,
-      "material": "stone",
-      "facing": "south"
+      "from": {
+        "x": 11,
+        "y": 1,
+        "z": 1
+      },
+      "to": {
+        "x": 11,
+        "y": 2,
+        "z": 1
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 5,
-          "y": 0,
-          "z": 0
-        },
-        {
-          "x": 5,
-          "y": 1,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": 1,
-      "to": 2,
-      "material": "stone",
-      "facing": "south"
+      "from": {
+        "x": 12,
+        "y": 1,
+        "z": 1
+      },
+      "to": {
+        "x": 13,
+        "y": 1,
+        "z": 1
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 15,
-          "y": 0,
-          "z": 0
-        },
-        {
-          "x": 16,
-          "y": 0,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": -2,
-      "to": -1,
-      "material": "moss",
-      "facing": "east"
+      "from": {
+        "x": 12,
+        "y": 1,
+        "z": 1
+      },
+      "to": {
+        "x": 12,
+        "y": 2,
+        "z": 1
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 16,
-          "y": 0,
-          "z": 0
-        },
-        {
-          "x": 17,
-          "y": 0,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": -2,
-      "to": -1,
-      "material": "moss",
-      "facing": "west"
+      "from": {
+        "x": 13,
+        "y": 1,
+        "z": 1
+      },
+      "to": {
+        "x": 13,
+        "y": 2,
+        "z": 1
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 16,
-          "y": 0,
-          "z": 0
-        },
-        {
-          "x": 16,
-          "y": 1,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": -2,
-      "to": -1,
-      "material": "moss",
-      "facing": "north"
+      "from": {
+        "x": 4,
+        "y": 2,
+        "z": 1
+      },
+      "to": {
+        "x": 5,
+        "y": 2,
+        "z": 1
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 4,
-          "y": 1,
-          "z": 0
-        },
-        {
-          "x": 5,
-          "y": 1,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": 0,
-      "to": 1,
-      "material": "stone",
-      "facing": "west"
+      "from": {
+        "x": 4,
+        "y": 2,
+        "z": 1
+      },
+      "to": {
+        "x": 4,
+        "y": 3,
+        "z": 1
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 4,
-          "y": 1,
-          "z": 0
-        },
-        {
-          "x": 4,
-          "y": 2,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": -1,
-      "to": 0,
-      "material": "stone",
-      "facing": "south"
+      "from": {
+        "x": 5,
+        "y": 2,
+        "z": 1
+      },
+      "to": {
+        "x": 6,
+        "y": 2,
+        "z": 1
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 5,
-          "y": 1,
-          "z": 0
-        },
-        {
-          "x": 6,
-          "y": 1,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": 0,
-      "to": 1,
-      "material": "stone",
-      "facing": "east"
+      "from": {
+        "x": 5,
+        "y": 2,
+        "z": 1
+      },
+      "to": {
+        "x": 5,
+        "y": 3,
+        "z": 1
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 5,
-          "y": 1,
-          "z": 0
-        },
-        {
-          "x": 6,
-          "y": 1,
-          "z": 0
-        }
-      ],
-      "kind": "ceiling",
-      "from": 3,
-      "to": 4,
-      "material": "dirt",
-      "facing": "west"
+      "from": {
+        "x": 6,
+        "y": 2,
+        "z": 1
+      },
+      "to": {
+        "x": 6,
+        "y": 3,
+        "z": 1
+      },
+      "dir": "south",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 5,
-          "y": 1,
-          "z": 0
-        },
-        {
-          "x": 5,
-          "y": 2,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": 0,
-      "to": 1,
-      "material": "stone",
-      "facing": "south"
+      "from": {
+        "x": 10,
+        "y": 2,
+        "z": 1
+      },
+      "to": {
+        "x": 11,
+        "y": 2,
+        "z": 1
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 7,
-          "y": 1,
-          "z": 0
-        },
-        {
-          "x": 8,
-          "y": 1,
-          "z": 0
-        }
-      ],
-      "kind": "ceiling",
-      "from": 3,
-      "to": 8,
-      "material": "dirt",
-      "facing": "east"
+      "from": {
+        "x": 11,
+        "y": 2,
+        "z": 1
+      },
+      "to": {
+        "x": 12,
+        "y": 2,
+        "z": 1
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 10,
-          "y": 1,
-          "z": 0
-        },
-        {
-          "x": 11,
-          "y": 1,
-          "z": 0
-        }
-      ],
-      "kind": "ceiling",
-      "from": 4,
-      "to": 8,
-      "material": "wood",
-      "facing": "west"
+      "from": {
+        "x": 12,
+        "y": 2,
+        "z": 1
+      },
+      "to": {
+        "x": 13,
+        "y": 2,
+        "z": 1
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 17,
-          "y": 1,
-          "z": 0
-        },
-        {
-          "x": 18,
-          "y": 1,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": -1,
-      "to": 0,
-      "material": "stone",
-      "facing": "west"
+      "from": {
+        "x": 4,
+        "y": 3,
+        "z": 1
+      },
+      "to": {
+        "x": 5,
+        "y": 3,
+        "z": 1
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
     },
     {
-      "between": [
-        {
-          "x": 17,
-          "y": 1,
-          "z": 0
-        },
-        {
-          "x": 18,
-          "y": 1,
-          "z": 0
-        }
-      ],
-      "kind": "ceiling",
-      "from": 4,
-      "to": 8,
-      "material": "moss",
-      "facing": "east"
-    },
-    {
-      "between": [
-        {
-          "x": 3,
-          "y": 2,
-          "z": 0
-        },
-        {
-          "x": 4,
-          "y": 2,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": -1,
-      "to": 0,
-      "material": "stone",
-      "facing": "east"
-    },
-    {
-      "between": [
-        {
-          "x": 4,
-          "y": 2,
-          "z": 0
-        },
-        {
-          "x": 5,
-          "y": 2,
-          "z": 0
-        }
-      ],
-      "kind": "floor",
-      "from": -1,
-      "to": 0,
-      "material": "stone",
-      "facing": "west"
-    },
-    {
-      "between": [
-        {
-          "x": 8,
-          "y": 2,
-          "z": 0
-        },
-        {
-          "x": 8,
-          "y": 3,
-          "z": 0
-        }
-      ],
-      "kind": "ceiling",
-      "from": 4,
-      "to": 8,
-      "material": "stone",
-      "facing": "north"
+      "from": {
+        "x": 5,
+        "y": 3,
+        "z": 1
+      },
+      "to": {
+        "x": 6,
+        "y": 3,
+        "z": 1
+      },
+      "dir": "east",
+      "type": "opening",
+      "state": "open"
     }
   ],
   "props": [
@@ -3428,8 +2358,8 @@
       "id": "hatch_lever",
       "type": "lever",
       "cell": {
-        "x": 20,
-        "y": 0,
+        "x": 12,
+        "y": 1,
         "z": 1
       },
       "side": "north",
@@ -3703,7 +2633,7 @@
       "actions": [
         {
           "type": "showMessage",
-          "text": "You've dropped into the room below. The ladder in the south-west corner leads back up."
+          "text": "You've dropped into the room below. The ladder in the nook at the north-east corner leads back up."
         }
       ]
     },
@@ -3737,7 +2667,7 @@
         },
         {
           "type": "showMessage",
-          "text": "A trapdoor drops open in the north-east corner."
+          "text": "A trapdoor drops open just south of the lever."
         }
       ],
       "else": [

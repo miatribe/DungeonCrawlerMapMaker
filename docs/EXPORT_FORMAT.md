@@ -1,9 +1,9 @@
-# DCMM export format (`dcmm-map`, schema version 1)
+# DCMM export format (`dcmm-map`, schema version 2)
 
 This is a guide for engine developers loading maps exported by DCMM (Dungeon Crawler Map Maker) with the **JSON** exporter. It covers what every field means, how to turn it into geometry, and how the logic is meant to run.
 
 - **Machine-readable schema:** [`schemas/dcmm-map.schema.json`](../schemas/dcmm-map.schema.json), a JSON Schema you can validate against.
-- **Examples:** [`examples/keep-of-echoes.json`](../examples/keep-of-echoes.json) (uses every feature), [`examples/doors-and-levers.json`](../examples/doors-and-levers.json) (doors, levers, conditions over several props), [`examples/trap-gauntlet.json`](../examples/trap-gauntlet.json) (delayed events, teleports, falls, surface changes) and [`examples/geometry-tour.json`](../examples/geometry-tour.json) (every height, shape and vertical connection).
+- **Examples:** [`examples/keep-of-echoes.json`](../examples/keep-of-echoes.json) (uses every feature), [`examples/doors-and-levers.json`](../examples/doors-and-levers.json) (doors, levers, conditions over several props), [`examples/trap-gauntlet.json`](../examples/trap-gauntlet.json) (delayed events, teleports, falls, surface changes) and [`examples/geometry-tour.json`](../examples/geometry-tour.json) (stacked levels and every vertical connection).
 - **Reference implementation:** [`src/core/logic/runtime.ts`](../src/core/logic/runtime.ts) is the headless runtime the editor's playtest uses. It's short, has no UI dependencies, and is the source of truth for the semantics below.
 
 ---
@@ -13,13 +13,12 @@ This is a guide for engine developers loading maps exported by DCMM (Dungeon Cra
 ```jsonc
 {
   "format": "dcmm-map",          // always this string
-  "schemaVersion": 1,            // bumped only for breaking changes
+  "schemaVersion": 2,            // bumped only for breaking changes
   "generator": "DCMM 0.1.0",
   "map": { … },                  // name, units, start, defaults
   "levels": [ … ],               // named z layers
   "cells": [ … ],                // open grid cells (everything else is solid)
   "edges": [ … ],                // anything between cells that isn't a plain wall
-  "risers": [ … ],               // derived: vertical strips where floors/ceilings step
   "props": [ … ],                // levers, chests, …
   "materials": { id: … },
   "connectionTypes": { id: … },  // door, gate, hatch, … with their states
@@ -42,25 +41,17 @@ DCMM uses neutral grid coordinates and never converts them for any particular en
 | `y` | **south** | north is −y |
 | `z` | up | one *level* per z |
 
-- Cell `(x, y, z)` covers the horizontal square `[x, x+1) × [y, y+1)` in cell units.
-- **Heights are integer steps.** `map.stepsPerLevel` steps make one level (default 4). Level `z` starts at step `z × stepsPerLevel`.
-- `cell.floor` and `cell.ceiling` are relative to the cell's own level. `cell.abs.floor` and `cell.abs.ceiling` are absolute steps, which is usually what you want.
-- `map.cellSize` (world units per cell) and `map.stepHeight` (world units per step, in cell units) are scale hints. With the defaults, 1 cell = 1 unit and 1 level = 4 × 0.25 = 1 unit.
+- Cell `(x, y, z)` covers the box `[x, x+1) × [y, y+1) × [z, z+1)` in grid units. **Every cell is the same size:** one cell wide and one level tall. Its floor is at the bottom of its level and its ceiling at the top.
+- Taller spaces (a two-storey hall, a shaft, a pit) are cells stacked on consecutive levels and joined by vertical edges (§6).
+- `map.cellSize` (world units per cell, horizontally) and `map.levelHeight` (world units per level) are scale hints. With the defaults, both are 1.
 
-To convert to world space, compute the scale first:
+Map the axes for your engine:
 
-```
-cellSize  = map.cellSize
-stepWorld = map.stepHeight * map.cellSize
-```
-
-Then map the axes for your engine:
-
-| Engine | Up axis | Conversion (east, south, steps) |
+| Engine | Up axis | Conversion (east, south, up) |
 |---|---|---|
-| Unity | Y up, left-handed, +Z forward | `X = x·cellSize`, `Y = steps·stepWorld`, `Z = −y·cellSize` (north = +Z) |
-| Godot | Y up, right-handed, −Z forward | `X = x·cellSize`, `Y = steps·stepWorld`, `Z = y·cellSize` (north = −Z) |
-| Unreal | Z up, left-handed | `X = −y·cellSize·100`, `Y = x·cellSize·100`, `Z = steps·stepWorld·100` (cm) |
+| Unity | Y up, left-handed, +Z forward | `X = x·cellSize`, `Y = z·levelHeight`, `Z = −y·cellSize` (north = +Z) |
+| Godot | Y up, right-handed, −Z forward | `X = x·cellSize`, `Y = z·levelHeight`, `Z = y·cellSize` (north = −Z) |
+| Unreal | Z up, left-handed | `X = −y·cellSize·100`, `Y = x·cellSize·100`, `Z = z·levelHeight·100` (cm) |
 
 Directions are `north | east | south | west | up | down`. A "facing" is one of the four horizontal ones.
 
@@ -69,10 +60,9 @@ Directions are `north | east | south | west | up | down`. A "facing" is one of t
 | Field | Meaning |
 |---|---|
 | `id`, `name` | Identifier (also the export file name) and display name. |
-| `cellSize`, `stepsPerLevel`, `stepHeight` | Units; see §2. |
+| `cellSize`, `levelHeight` | Units; see §2. |
 | `bounds` | `{min, max}` grid positions over all cells, or `null` for an empty map. |
 | `start` | `{cell, facing}`, where the player begins. |
-| `rules.maxStep` | Largest floor difference, in steps, the player can walk up or down. |
 | `defaults` | `{wall, floor, ceiling}` material ids. They're already applied to every cell's `surfaces`. |
 | `onLoad` | Optional event (id or inline) to run when the map starts. |
 | `tags`, `data` | Free-form; passed through untouched. |
@@ -88,9 +78,6 @@ Every listed cell is open space. **Anything not listed is solid.**
 ```jsonc
 {
   "pos": { "x": 2, "y": 4, "z": 0 },
-  "floor": -1, "ceiling": 4,                 // steps, relative to the level
-  "abs": { "floor": -1, "ceiling": 4 },      // steps, absolute
-  "shape": { "kind": "stairs", "rise": 1, "toward": "north", "treads": 3 },
   "surfaces": { "north": "stone", "east": "stone", "south": "stone", "west": "stone", "up": "ceiling", "down": "flagstone" },
   "onEnter": "someEvent",                    // optional (id or inline event)
   "onExit": "otherEvent",                    // optional
@@ -98,11 +85,6 @@ Every listed cell is open space. **Anything not listed is solid.**
 }
 ```
 
-- **`shape`:**
-  - `flat`: the floor is level at `abs.floor`.
-  - `ramp`: the floor slopes from `abs.floor` (on the side opposite `toward`) up to `abs.floor + rise` (on the `toward` side).
-  - `stairs`: the same rise split into `treads` equal steps. Tread *i* (0-based) covers the fraction `[i/treads, (i+1)/treads]` along `toward`, at height `abs.floor + rise·(i+1)/treads`.
-- **Tall and sunken cells:** `ceiling` may exceed `stepsPerLevel` (a tall room) and `floor` may be negative (a sunken floor). A cell may therefore reach into another level's space. The editor guarantees no two cells in the same column overlap vertically.
 - **`surfaces`:** all six faces always have a material id. Wall faces are the cell's *inner* faces, so two neighboring cells each have their own side of a shared wall.
 
 ## 6. `edges`
@@ -116,8 +98,7 @@ Edges describe every boundary between cells that isn't a plain solid wall.
 
 - **No edge means wall.** Between two horizontally adjacent cells, or between a cell and solid rock, the absence of an edge means a solid wall. Vertically, it means a solid floor or ceiling slab.
 - **Canonical form:** `from` is always the west, north or lower cell, and `dir` is `east`, `south` or `up`. `to` is given explicitly. Each physical boundary appears at most once.
-- **Cross-level horizontal edges:** `to.z` may differ from `from.z`. That is how a staircase climbing a full level connects to the floor above: a tall stairs cell's high end joins a cell one level up.
-- **Tall vertical edges:** for `up` edges, `to` is the cell whose floor meets `from`'s ceiling, which may be more than one level up when `from` is tall.
+- **Neighbors only:** a horizontal edge joins two cells on the same level; an `up` edge joins a cell to the one directly above it (`to.z = from.z + 1`).
 - **Doors into rock:** an edge's `to` (or `from`) may have no cell. Treat the far side as solid rock.
 - **`id`:** present only when the edge is named, which is required for events that target it.
 - **`state`:** the initial state, one of `connectionTypes[type].states`.
@@ -146,25 +127,10 @@ Edges describe every boundary between cells that isn't a plain solid wall.
 The 3D preview in the editor builds the map this way (see [`buildMesh.ts`](../src/render/mesh/buildMesh.ts)):
 
 1. **Per cell:**
-   - **Floor:** add one, flat or ramp-sloped or stair-stepped, unless the cell has a vertical edge going **down**.
-   - **Ceiling:** add one at `abs.ceiling` unless the cell has a vertical edge going **up**.
-   - **Walls:** for each horizontal side with **no edge**, or whose edge leads to no cell, add a wall from `abs.floor` to `abs.ceiling` using `surfaces[side]`.
-2. **Risers:** add one quad for each entry in `risers` (below).
-3. **Connections:** for each edge whose type isn't an `opening`, place a connection object (door panel, gate bars, hatch and so on) in the opening. Its pose follows the current state.
-4. **Stair and ramp sides:** where a stairs or ramp cell's lateral side is open to a neighbor, fill the profile under the treads or slope.
-
-### `risers`
-
-These are derived for convenience. Each is a vertical strip on the boundary between two horizontally connected cells whose floors (or ceilings) meet at different heights.
-
-```jsonc
-{ "between": [{"x":0,"y":0,"z":0}, {"x":0,"y":1,"z":0}], "kind": "floor", "from": -1, "to": 0, "material": "stone", "facing": "south" }
-```
-
-- **Heights:** `from` and `to` are absolute steps.
-- **`facing`:** the direction the visible face points.
-- **Material:** for floor risers it comes from the higher cell's side; for ceiling drops, from the lower ceiling's cell.
-- **Ramps:** ramp sides with no well-defined height produce no riser.
+   - **Floor:** add one at height `z` unless the cell has a vertical edge going **down**.
+   - **Ceiling:** add one at height `z + 1` unless the cell has a vertical edge going **up**.
+   - **Walls:** for each horizontal side with **no edge**, or whose edge leads to no cell, add a full-height wall using `surfaces[side]`.
+2. **Connections:** for each edge whose type isn't an `opening`, place a connection object (door panel, gate bars, hatch and so on) in the opening. Its pose follows the current state.
 
 ## 7. `props` and `propTypes`
 
@@ -226,7 +192,7 @@ Many conditions and actions take a target:
 | `kind` | Fields | Resolves to |
 |---|---|---|
 | `edge` | `id` | The edge with that `id` |
-| `edgeAt` | `cell`, `dir`, optional `toZ` | The edge on that side of that cell (`dir` may be any direction) |
+| `edgeAt` | `cell`, `dir` | The edge on that side of that cell (`dir` may be any direction) |
 | `prop` | `id` | The prop with that id |
 | `cell` | `pos` | A cell |
 | `player` | — | The player |
@@ -296,7 +262,6 @@ These are the rules the editor's playtest uses. Your engine is free to differ, b
   - Find the edge on that side of the current cell. If there's none, it's a wall.
   - If the edge's state isn't `passable`, run its `onBump` and stay put.
   - The far cell must exist.
-  - Compare the floor heights where the two cells meet the boundary, using a ramp's height at that edge and its midpoint along a ramp's sloped sides. The difference must be at most `rules.maxStep`.
 - **Entering a cell:** run the old cell's `onExit`, move, then run the new cell's `onEnter`.
 - **Falling:** while the current cell has a passable vertical edge going **down** that isn't a `ladder`, and a cell exists below, drop into it. Run exit and enter triggers each time.
 - **Ladders:** standing in a cell with a passable `ladder` edge, walking forward into a wall climbs up it and walking back into a wall climbs down. *Use* with nothing else to use also climbs (up first, else down).
@@ -319,7 +284,7 @@ These are the rules the editor's playtest uses. Your engine is free to differ, b
 
 ```ts
 const map = JSON.parse(text);
-if (map.format !== "dcmm-map" || map.schemaVersion !== 1) throw new Error("unsupported map");
+if (map.format !== "dcmm-map" || map.schemaVersion !== 2) throw new Error("unsupported map");
 
 const key = (p) => `${p.x},${p.y},${p.z}`;
 const cells = new Map(map.cells.map((c) => [key(c.pos), c]));

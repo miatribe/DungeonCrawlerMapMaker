@@ -1,5 +1,5 @@
 /** Reading and writing `.dcmm` project files (SPEC §6.1). */
-import { canonicalEdge, cellKey, edgeKey } from "./geometry";
+import { cellKey, edgeKey } from "./geometry";
 import { migrate } from "./migrations";
 import { fromDoc, toDoc, type MapDoc } from "./model";
 import { FORMAT_VERSION, MapDataSchema, ProjectFileSchema, type EditorState, type ProjectFile } from "./schema";
@@ -49,7 +49,7 @@ export function loadProject(input: string | unknown): LoadResult {
   const problems: Problem[] = [];
   const map = file.map;
 
-  // Drop duplicates (first one wins) and normalize toZ.
+  // Drop duplicates (first one wins).
   const dedupe = <T>(items: T[], key: (t: T) => string, what: string): T[] => {
     const seen = new Set<string>();
     return items.filter((t) => {
@@ -64,11 +64,7 @@ export function loadProject(input: string | unknown): LoadResult {
   };
   map.cells = dedupe(map.cells, (c) => cellKey(c.pos), "cell");
   map.edges = dedupe(
-    map.edges.map((e) => {
-      const c = canonicalEdge(e.from, e.dir, e.toZ);
-      const { toZ: _drop, ...rest } = e;
-      return c.toZ === undefined ? rest : { ...rest, toZ: c.toZ };
-    }),
+    map.edges,
     (e) => edgeKey(e),
     "connection",
   );

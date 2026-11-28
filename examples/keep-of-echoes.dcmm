@@ -1,6 +1,6 @@
 {
   "format": "dcmm-project",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "app": {
     "name": "DCMM",
     "version": "0.1.0"
@@ -9,8 +9,7 @@
     "id": "keep-of-echoes",
     "name": "The Keep of Echoes",
     "cellSize": 1,
-    "stepsPerLevel": 4,
-    "stepHeight": 0.25,
+    "levelHeight": 1,
     "start": {
       "cell": {
         "x": 1,
@@ -18,9 +17,6 @@
         "z": 0
       },
       "facing": "east"
-    },
-    "rules": {
-      "maxStep": 1
     },
     "defaults": {
       "wall": "stone",
@@ -45,6 +41,20 @@
     "cells": [
       {
         "pos": {
+          "x": 2,
+          "y": 3,
+          "z": -1
+        },
+        "surfaces": {
+          "north": "moss",
+          "east": "moss",
+          "south": "moss",
+          "west": "moss",
+          "down": "dirt"
+        }
+      },
+      {
+        "pos": {
           "x": 3,
           "y": 3,
           "z": -1
@@ -87,40 +97,10 @@
       },
       {
         "pos": {
-          "x": 3,
+          "x": 2,
           "y": 4,
           "z": -1
         },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss",
-          "down": "dirt"
-        }
-      },
-      {
-        "pos": {
-          "x": 4,
-          "y": 4,
-          "z": -1
-        },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss",
-          "down": "dirt"
-        }
-      },
-      {
-        "pos": {
-          "x": 5,
-          "y": 4,
-          "z": -1
-        },
-        "floor": -1,
-        "ceiling": 3,
         "surfaces": {
           "north": "moss",
           "east": "moss",
@@ -135,8 +115,6 @@
           "y": 8,
           "z": -1
         },
-        "floor": -2,
-        "ceiling": 2,
         "surfaces": {
           "north": "stone",
           "east": "stone",
@@ -179,7 +157,6 @@
           "y": 0,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -190,7 +167,6 @@
           "y": 0,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -201,7 +177,6 @@
           "y": 0,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -212,7 +187,6 @@
           "y": 0,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -223,7 +197,6 @@
           "y": 0,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -274,7 +247,6 @@
           "y": 1,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -285,7 +257,6 @@
           "y": 1,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -296,7 +267,6 @@
           "y": 1,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -307,8 +277,6 @@
           "y": 1,
           "z": 0
         },
-        "floor": 1,
-        "ceiling": 8,
         "surfaces": {
           "down": "marble"
         }
@@ -319,8 +287,6 @@
           "y": 1,
           "z": 0
         },
-        "floor": 1,
-        "ceiling": 8,
         "surfaces": {
           "down": "marble"
         }
@@ -357,7 +323,6 @@
           "y": 2,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -368,7 +333,6 @@
           "y": 2,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -378,12 +342,6 @@
           "x": 5,
           "y": 2,
           "z": 0
-        },
-        "ceiling": 8,
-        "shape": {
-          "kind": "ramp",
-          "rise": 1,
-          "toward": "east"
         },
         "surfaces": {
           "down": "carpet"
@@ -401,8 +359,6 @@
           "y": 2,
           "z": 0
         },
-        "floor": 1,
-        "ceiling": 8,
         "surfaces": {
           "down": "marble"
         }
@@ -413,8 +369,6 @@
           "y": 2,
           "z": 0
         },
-        "floor": 1,
-        "ceiling": 8,
         "surfaces": {
           "down": "marble"
         }
@@ -431,13 +385,6 @@
           "x": 9,
           "y": 2,
           "z": 0
-        },
-        "ceiling": 8,
-        "shape": {
-          "kind": "stairs",
-          "rise": 4,
-          "toward": "east",
-          "treads": 4
         }
       },
       {
@@ -446,7 +393,6 @@
           "y": 3,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         },
@@ -458,7 +404,6 @@
           "y": 3,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -469,7 +414,6 @@
           "y": 3,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -480,8 +424,6 @@
           "y": 3,
           "z": 0
         },
-        "floor": 1,
-        "ceiling": 8,
         "surfaces": {
           "down": "marble"
         }
@@ -492,8 +434,6 @@
           "y": 3,
           "z": 0
         },
-        "floor": 1,
-        "ceiling": 8,
         "surfaces": {
           "down": "marble"
         }
@@ -504,7 +444,6 @@
           "y": 4,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -515,7 +454,6 @@
           "y": 4,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -526,7 +464,6 @@
           "y": 4,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -537,7 +474,6 @@
           "y": 4,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -548,7 +484,6 @@
           "y": 4,
           "z": 0
         },
-        "ceiling": 8,
         "surfaces": {
           "down": "carpet"
         }
@@ -558,13 +493,6 @@
           "x": 5,
           "y": 5,
           "z": 0
-        },
-        "floor": -1,
-        "shape": {
-          "kind": "stairs",
-          "rise": 1,
-          "toward": "north",
-          "treads": 3
         },
         "surfaces": {
           "north": "stone",
@@ -593,13 +521,6 @@
           "y": 6,
           "z": 0
         },
-        "floor": -2,
-        "shape": {
-          "kind": "stairs",
-          "rise": 1,
-          "toward": "north",
-          "treads": 3
-        },
         "surfaces": {
           "north": "stone",
           "east": "stone",
@@ -613,7 +534,6 @@
           "y": 7,
           "z": 0
         },
-        "floor": -2,
         "surfaces": {
           "north": "stone",
           "east": "stone",
@@ -628,7 +548,6 @@
           "y": 7,
           "z": 0
         },
-        "floor": -2,
         "surfaces": {
           "north": "stone",
           "east": "stone",
@@ -642,7 +561,6 @@
           "y": 7,
           "z": 0
         },
-        "floor": -2,
         "surfaces": {
           "north": "stone",
           "east": "stone",
@@ -656,7 +574,6 @@
           "y": 8,
           "z": 0
         },
-        "floor": -2,
         "surfaces": {
           "north": "stone",
           "east": "stone",
@@ -670,7 +587,6 @@
           "y": 8,
           "z": 0
         },
-        "floor": -2,
         "surfaces": {
           "north": "stone",
           "east": "stone",
@@ -684,7 +600,6 @@
           "y": 8,
           "z": 0
         },
-        "floor": -2,
         "surfaces": {
           "north": "stone",
           "east": "stone",
@@ -711,6 +626,13 @@
         "pos": {
           "x": 12,
           "y": 1,
+          "z": 1
+        }
+      },
+      {
+        "pos": {
+          "x": 9,
+          "y": 2,
           "z": 1
         }
       },
@@ -824,7 +746,7 @@
     "edges": [
       {
         "from": {
-          "x": 3,
+          "x": 2,
           "y": 3,
           "z": -1
         },
@@ -834,11 +756,21 @@
       },
       {
         "from": {
-          "x": 3,
+          "x": 2,
           "y": 3,
           "z": -1
         },
         "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 3,
+          "y": 3,
+          "z": -1
+        },
+        "dir": "east",
         "type": "opening",
         "state": "open"
       },
@@ -863,16 +795,6 @@
         "state": "open"
       },
       {
-        "from": {
-          "x": 4,
-          "y": 3,
-          "z": -1
-        },
-        "dir": "south",
-        "type": "opening",
-        "state": "open"
-      },
-      {
         "id": "trapdoor",
         "from": {
           "x": 4,
@@ -889,39 +811,9 @@
           "y": 3,
           "z": -1
         },
-        "dir": "south",
-        "type": "opening",
-        "state": "open"
-      },
-      {
-        "from": {
-          "x": 5,
-          "y": 3,
-          "z": -1
-        },
         "dir": "up",
         "type": "grate",
         "state": "closed"
-      },
-      {
-        "from": {
-          "x": 3,
-          "y": 4,
-          "z": -1
-        },
-        "dir": "east",
-        "type": "opening",
-        "state": "open"
-      },
-      {
-        "from": {
-          "x": 4,
-          "y": 4,
-          "z": -1
-        },
-        "dir": "east",
-        "type": "opening",
-        "state": "open"
       },
       {
         "from": {
@@ -1323,9 +1215,8 @@
           "y": 2,
           "z": 0
         },
-        "dir": "east",
-        "toZ": 1,
-        "type": "opening",
+        "dir": "up",
+        "type": "ladder",
         "state": "open"
       },
       {
@@ -1624,6 +1515,16 @@
       },
       {
         "from": {
+          "x": 9,
+          "y": 2,
+          "z": 1
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
           "x": 10,
           "y": 2,
           "z": 1
@@ -1764,8 +1665,8 @@
         "id": "crown_chest",
         "type": "chest",
         "cell": {
-          "x": 3,
-          "y": 4,
+          "x": 2,
+          "y": 3,
           "z": -1
         },
         "state": "closed",

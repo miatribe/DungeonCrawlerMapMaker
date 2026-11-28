@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import {
-  batch, FACINGS, type Cell, type CellShape, type Command, type EventRef, type Facing, type GridPos, type Side,
+  batch, FACINGS, type Cell, type Command, type EventRef, type Facing, type GridPos, type Side,
 } from "../../core";
 import * as ops from "../../core/ops";
 import { useEditor } from "../store";
@@ -52,13 +52,8 @@ function MapInspector() {
     <Section title="Map settings">
       <Row label="Name"><TextField value={doc.name} onCommit={(name) => exec(ops.setMapMeta({ name }))} /></Row>
       <Row label="Id" hint="Used as the export file name and by engines"><TextField mono value={doc.id} onCommit={(id) => /^[A-Za-z_][A-Za-z0-9_.\-]*$/.test(id) ? exec(ops.setMapMeta({ id })) : useEditor.getState().notify("Ids start with a letter or _ and use letters, digits, _ . -", "error")} /></Row>
-      <Row label="Steps per level" hint="Vertical resolution: how many height steps make one level">
-        <NumberField value={doc.stepsPerLevel} min={1} max={64} onCommit={(n) => exec(ops.setMapMeta({ stepsPerLevel: n, stepHeight: 1 / n }))} />
-      </Row>
-      <Row label="Max step" hint="Largest floor step the player can walk up or down (playtest hint for engines)">
-        <NumberField value={doc.rules.maxStep} min={0} max={64} onCommit={(n) => exec(ops.setMapMeta({ rules: { maxStep: n } }))} />
-      </Row>
-      <Row label="Cell size" hint="Engine hint: world units per cell"><NumberField value={doc.cellSize} min={0.01} step={0.25} onCommit={(n) => exec(ops.setMapMeta({ cellSize: n }))} /></Row>
+      <Row label="Cell size" hint="Engine hint: world units per cell, horizontally"><NumberField value={doc.cellSize} min={0.01} step={0.25} onCommit={(n) => exec(ops.setMapMeta({ cellSize: n }))} /></Row>
+      <Row label="Level height" hint="Engine hint: world units per level (every cell is one level tall)"><NumberField value={doc.levelHeight} min={0.01} step={0.25} onCommit={(n) => exec(ops.setMapMeta({ levelHeight: n }))} /></Row>
       <h3>Default materials</h3>
       {(["wall", "floor", "ceiling"] as const).map((k) => (
         <Row key={k} label={k[0]!.toUpperCase() + k.slice(1)}>
@@ -96,15 +91,6 @@ function CellInspector({ cellKeyStr }: { cellKeyStr: string }) {
   return (
     <>
     <Section title={`Cell (${pos.x}, ${pos.y}, ${pos.z})`} actions={<button className="btn small danger" onClick={deleteSelection}>Delete</button>}>
-      <Row label="Floor" hint="Steps above this level's base">
-        <NumberField value={rc.floor} onCommit={(n) => upd({ floor: n === 0 ? undefined : n })} />
-      </Row>
-      <Row label="Ceiling" hint={`Steps above this level's base (default ${doc.stepsPerLevel})`}>
-        <NumberField value={rc.ceiling} onCommit={(n) => upd({ ceiling: n === doc.stepsPerLevel ? undefined : n })} />
-      </Row>
-      <p className="muted small">Absolute height {rc.abs.floor}–{rc.abs.ceiling} steps</p>
-      <ShapeEditor shape={rc.shape} onChange={(shape) => upd({ shape: shape.kind === "flat" ? undefined : shape })} />
-
       <h3>Surfaces</h3>
       {(["down", "up", ...FACINGS] as Side[]).map((side) => {
         const own = cell.surfaces?.[side];
@@ -125,7 +111,7 @@ function CellInspector({ cellKeyStr }: { cellKeyStr: string }) {
               value={e?.type ?? ""}
               empty="solid"
               options={verticalTypes}
-              onChange={(v) => exec(ops.connectVertical(doc, pos, dir, v || null))}
+              onChange={(v) => exec(ops.connectVertical(pos, dir, v || null))}
             />
             {e && <span className="muted small">{r.cellAt(dir === "up" ? e.to : e.from) ? `z ${dir === "up" ? e.to.z : e.from.z}` : "no cell there"}</span>}
           </Row>
@@ -156,32 +142,6 @@ function CellInspector({ cellKeyStr }: { cellKeyStr: string }) {
   );
 }
 
-function ShapeEditor({ shape, onChange }: { shape: CellShape; onChange: (s: CellShape) => void }) {
-  const dirs = FACINGS.map((f) => ({ value: f, label: f }));
-  return (
-    <>
-      <Row label="Shape">
-        <Select
-          value={shape.kind}
-          options={[{ value: "flat", label: "Flat" }, { value: "ramp", label: "Ramp" }, { value: "stairs", label: "Stairs" }]}
-          onChange={(k) => {
-            if (k === "flat" || k === "") onChange({ kind: "flat" });
-            else if (k === "ramp") onChange({ kind: "ramp", rise: shape.kind === "flat" ? 1 : shape.rise, toward: shape.kind === "flat" ? "east" : shape.toward });
-            else onChange({ kind: "stairs", rise: shape.kind === "flat" ? 2 : shape.rise, toward: shape.kind === "flat" ? "east" : shape.toward, treads: shape.kind === "stairs" ? shape.treads : 4 });
-          }}
-        />
-      </Row>
-      {shape.kind !== "flat" && (
-        <>
-          <Row label="Rises toward"><Select value={shape.toward} options={dirs} onChange={(v) => v && onChange({ ...shape, toward: v as Facing })} /></Row>
-          <Row label="Rise (steps)"><NumberField value={shape.rise} min={1} onCommit={(n) => onChange({ ...shape, rise: n })} /></Row>
-          {shape.kind === "stairs" && <Row label="Treads"><NumberField value={shape.treads} min={1} onCommit={(n) => onChange({ ...shape, treads: n })} /></Row>}
-        </>
-      )}
-    </>
-  );
-}
-
 // ---------- edge ----------
 
 function EdgeInspector({ edgeKey }: { edgeKey: string }) {
@@ -193,7 +153,7 @@ function EdgeInspector({ edgeKey }: { edgeKey: string }) {
   const re = r.edges.find((x) => x.key === edgeKey);
   if (!e || !re) return <MapInspector />;
   const ct = doc.connectionTypes[e.type];
-  const at = { cell: e.from, dir: e.dir, ...(e.toZ !== undefined && { toZ: e.toZ }) };
+  const at = { cell: e.from, dir: e.dir };
   const types = Object.entries(doc.connectionTypes)
     .filter(([, t]) => t.axis === "both" || (t.axis === "vertical") === re.vertical)
     .map(([id, t]) => ({ value: id, label: t.name }));
@@ -306,16 +266,6 @@ function MultiInspector() {
     <Section title={`${cells.length} cells${sel.edges.length ? `, ${sel.edges.length} connections` : ""}`} actions={<button className="btn small danger" onClick={deleteSelection}>Delete</button>}>
       {cells.length > 0 && (
         <>
-          <Row label="Floor (all)"><NumberField value="" placeholder="mixed" onCommit={(n) => exec(ops.updateCells(cells, { floor: n === 0 ? undefined : n }))} /></Row>
-          <Row label="Ceiling (all)"><NumberField value="" placeholder="mixed" onCommit={(n) => exec(ops.updateCells(cells, { ceiling: n === doc.stepsPerLevel ? undefined : n }))} /></Row>
-          <Row label="Raise / lower">
-            <span className="btn-group">
-              <button className="btn small" onClick={() => exec(ops.adjustHeights(cells, { floor: -1 }))}>Floor −</button>
-              <button className="btn small" onClick={() => exec(ops.adjustHeights(cells, { floor: 1 }))}>Floor +</button>
-              <button className="btn small" onClick={() => exec(ops.adjustHeights(cells, { ceiling: -1 }))}>Ceil −</button>
-              <button className="btn small" onClick={() => exec(ops.adjustHeights(cells, { ceiling: 1 }))}>Ceil +</button>
-            </span>
-          </Row>
           <h3>Paint all</h3>
           {(["down", "up", "walls"] as const).map((t) => (
             <Row key={t} label={t === "down" ? "Floors" : t === "up" ? "Ceilings" : "Walls"}>

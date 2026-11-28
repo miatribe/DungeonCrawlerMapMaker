@@ -1,6 +1,6 @@
 # DCMM — Dungeon Crawler Map Maker
 
-A browser-based editor for building maps for grid-based dungeon crawler games, in 2D or 3D. Lay out cells and walls across stacked levels, set floor and ceiling heights, add doors, props and gameplay logic, playtest it in first person, and export the result as engine-neutral JSON for whatever engine you use.
+A browser-based editor for building maps for grid-based dungeon crawler games, in 2D or 3D. Lay out cells and walls across stacked levels, add doors, props and gameplay logic, playtest it in first person, and export the result as engine-neutral JSON for whatever engine you use.
 
 **Open it:** https://miatribe.github.io/DungeonCrawlerMapMaker/
 
@@ -9,11 +9,11 @@ Nothing to install, and no account needed. It runs on desktop browsers (Chrome a
 ## Features
 
 - **2D editor:** edit top-down, one level at a time. Paint rooms and cells, place doors, gates, openings and secret walls on cell edges, paint materials, and set the player start. The level below shows faintly for reference.
-- **Heights and levels:** raise, lower or set floors and ceilings; build ramps and staircases; build stairs that climb a full level; and add trapdoors, pits, ladders and grates between levels.
+- **Levels:** every cell is one level tall. Stack cells on levels and join them with trapdoors, pits, ladders, grates or open connections, for tall halls, shafts and pit traps.
 - **Logic:** place props (levers, buttons, chests, signs, pressure plates or your own types), write events with conditions, actions and an "otherwise" branch, and keep flags. Selecting something draws arrows to everything its trigger changes or checks.
 - **Custom types:** define your own actions, conditions, props and connection types with typed parameters for your engine, and share them between maps as type libraries.
 - **3D view (F6):** orbit around the dungeon, hide upper levels, and click to select.
-- **First-person playtest (F5):** walk the map with doors, gates, levers, traps, stairs, ladders and pits all working. A debug panel shows flags and states as you play.
+- **First-person playtest (F5):** walk the map with doors, gates, levers, traps, ladders and pits all working. A debug panel shows flags and states as you play.
 - **Textures:** built-in patterns (bricks, stone, planks, cobble, metal and more) tinted by each material's color, or your own images.
 - **Validation:** problems are listed as you work. Errors block export; warnings don't.
 - **Help:** press F1 or `?` in the editor for every shortcut and a quick guide.
@@ -26,7 +26,7 @@ The first time you open DCMM it loads **The Keep of Echoes**, an example map tha
 - **File → Example: …** opens the other examples:
   - **Doors and Levers:** a plain door, a locked door worked by a lever, and a vault door that needs three levers up at once.
   - **Trap Gauntlet:** a dart plate, a spiked pit, a hidden trapdoor, a rune floor and a flooding room, with a flag that counts your hits.
-  - **Geometry Tour:** one room per kind of geometry: raised and sunken floors, low and vaulted ceilings, ramps, stairs, a ramp and stairs that climb a full level, and every vertical connection (grate, trapdoor, pit, open shaft, ladder).
+  - **Geometry Tour:** a hall two levels tall made of stacked cells, a balcony you can drop off, and every vertical connection (grate, trapdoor, pit, open shaft, ladder).
   - **The Keep of Echoes:** the full example game, which you can play from start to finish.
 
 ### Saving your work
@@ -41,7 +41,7 @@ The first time you open DCMM it loads **The Keep of Echoes**, an example map tha
 **File → Export** (`Ctrl+E`) writes the map as JSON for your game to load. The project file (`.dcmm`) is what you edit; the export (`.json`) is what your engine reads.
 
 - Exports use neutral grid coordinates: **x east, y south, z up** (one level per z), with north = −y.
-- Heights are whole steps (4 per level by default).
+- Every cell is one cell wide and one level tall.
 - A missing edge between two cells is a wall. Every other edge (openings, doors, gates, hatches and pits) is listed with its type and current state.
 
 The full guide for engine developers is [docs/EXPORT_FORMAT.md](docs/EXPORT_FORMAT.md). You can validate exports against [schemas/dcmm-map.schema.json](schemas/dcmm-map.schema.json), and [examples/](examples) has each example map as both a `.dcmm` and a `.json` file.
@@ -58,8 +58,6 @@ The full guide for engine developers is [docs/EXPORT_FORMAT.md](docs/EXPORT_FORM
 | Erase | `E` | Drag over cells to remove them. Click a connection to turn it back into a wall. |
 | Connections | `D` | Click a cell edge to place the connection chosen in the right panel (door, gate, opening, secret wall). Click it again to cycle its state (closed → open → locked). Right-click makes a wall. Drag along edges to place many. |
 | Material | `M` | Click near a wall to paint that wall face, or the middle of a cell to paint its floor. Shift paints the whole room, Alt picks up a material, right-click resets to the default. The panel also adds and edits materials: name, color, and a texture (a built-in pattern tinted by the color, or an uploaded PNG/JPEG/WebP up to 1024×1024, saved in the project file). |
-| Height | `H` | Click or drag over cells to raise the floor one step; right-click lowers. The panel switches between Floor, Ceiling and Whole cell, and between Raise/lower and Set to value (right-click resets to the default). Alt picks up a cell's height. |
-| Ramp / Stairs | `S` | Drag in the uphill direction to build a staircase or ramp run; each cell rises from where the last one ended. Click near an edge for a one-cell ramp toward it. **Up a level** turns one cell into stairs that climb to the level above and creates the landing there. Right-click flattens. |
 | Vertical connections | `U` | Click a cell to put a trapdoor, pit, ladder, opening or grate through its floor (or ceiling; Shift flips). Click again to cycle its state, right-click to remove. Creates the cell on the other level if it's missing. |
 | Props | `P` | Click the middle of a cell to place the prop chosen in the panel on the floor, or near a wall to mount it there. Drag a prop to move it, click one to select it, right-click to delete. |
 | Start | `T` | Click a cell to put the player start there. Click it again to turn. |
@@ -68,7 +66,6 @@ The full guide for engine developers is [docs/EXPORT_FORMAT.md](docs/EXPORT_FORM
 
 - **Moving around:** middle-drag or Space+drag to pan, mouse wheel to zoom, `Home` to fit the level, `PgUp`/`PgDn` to change level.
 - **Undo and redo:** `Ctrl+Z` / `Ctrl+Shift+Z`.
-- **Heights:** `=` / `-` raise or lower the floor of the selected cells, or the cell under the mouse. Hold `Shift` to change the ceiling instead. Cells show their floor/ceiling label when they aren't the defaults.
 - **Switching views:** the strip above the map switches between **2D**, **3D** and **▶ Playtest**. F6 toggles 2D/3D. F5 starts a playtest from the map's start; Shift+F5 starts one from the selected cell.
 - **In 3D:** drag to orbit, right-drag to pan, wheel to zoom, click to select. "Hide levels above" cuts the view away at the current level.
 - **Bottom panel:** drag its top edge to resize it, or double-click the edge to toggle between small and large.

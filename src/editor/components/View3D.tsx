@@ -7,11 +7,9 @@ import { useEditor } from "../store";
 import { textureFor } from "../textures";
 import { PlayHud, usePlayKeys } from "./PlayHud";
 
-/** World position of a cell's standing point (center, on the floor), in steps then scaled. */
-function eyePos(c: ResolvedCell, spl: number, unitY: number): [number, number, number] {
-  const floor = c.abs.floor + (c.shape.kind === "flat" ? 0 : c.shape.rise / 2);
-  const eye = Math.min(0.6 * spl, c.abs.ceiling - floor - 0.3 * spl * 0.5);
-  return [c.pos.x + 0.5, (floor + Math.max(0.2, eye)) * unitY, c.pos.y + 0.5];
+/** World position of the player's eye in a cell: its center, 0.6 of a level above the floor. */
+function eyePos(c: ResolvedCell, unitY: number): [number, number, number] {
+  return [c.pos.x + 0.5, (c.pos.z + 0.6) * unitY, c.pos.y + 0.5];
 }
 
 export function View3D({ mode }: { mode: "3d" | "play" }) {
@@ -35,10 +33,10 @@ export function View3D({ mode }: { mode: "3d" | "play" }) {
     const rebuild = () => {
       const s = useEditor.getState();
       scene.setMap(s.resolved, { textureFor, ...(s.cutaway && { includeCell: (c) => c.pos.z <= s.level }) });
-      const spl = s.resolved.stepsPerLevel, unitY = s.resolved.stepHeight / s.resolved.cellSize;
+      const unitY = s.resolved.levelHeight / s.resolved.cellSize;
       if (first) {
         const b = s.resolved.bounds;
-        const center = b ? new THREE.Vector3((b.min.x + b.max.x + 1) / 2, s.level * spl * unitY, (b.min.y + b.max.y + 1) / 2) : new THREE.Vector3(0, 0, 0);
+        const center = b ? new THREE.Vector3((b.min.x + b.max.x + 1) / 2, s.level * unitY, (b.min.y + b.max.y + 1) / 2) : new THREE.Vector3(0, 0, 0);
         const radius = b ? Math.max(b.max.x - b.min.x + 1, b.max.y - b.min.y + 1) * 0.8 : 6;
         scene.setOrbit({ center, radius });
         first = false;
@@ -47,14 +45,14 @@ export function View3D({ mode }: { mode: "3d" | "play" }) {
     };
     const overlay = () => {
       const s = useEditor.getState();
-      const unitY = s.resolved.stepHeight / s.resolved.cellSize;
+      const unitY = s.resolved.levelHeight / s.resolved.cellSize;
       const boxes = s.selection.cells.flatMap((k) => {
         const c = s.resolved.cellAt(s.doc.cells[k]?.pos ?? { x: 0, y: 0, z: -999 });
-        return c ? [{ min: [c.pos.x + 0.02, c.abs.floor * unitY + 0.01, c.pos.y + 0.02] as [number, number, number], max: [c.pos.x + 0.98, c.abs.ceiling * unitY - 0.01, c.pos.y + 0.98] as [number, number, number] }] : [];
+        return c ? [{ min: [c.pos.x + 0.02, c.pos.z * unitY + 0.01, c.pos.y + 0.02] as [number, number, number], max: [c.pos.x + 0.98, (c.pos.z + 1) * unitY - 0.01, c.pos.y + 0.98] as [number, number, number] }] : [];
       });
       const st = s.resolved.start;
       const sc = st && s.resolved.cellAt(st.cell);
-      scene.setSelection(boxes, sc ? { pos: [sc.pos.x + 0.5, sc.abs.floor * unitY, sc.pos.y + 0.5], facing: st!.facing } : null);
+      scene.setSelection(boxes, sc ? { pos: [sc.pos.x + 0.5, sc.pos.z * unitY, sc.pos.y + 0.5], facing: st!.facing } : null);
     };
     rebuild();
     const unsub = useEditor.subscribe((s, prev) => {
@@ -72,7 +70,7 @@ export function View3D({ mode }: { mode: "3d" | "play" }) {
     const scene = sceneRef.current!;
     const rt = runtime;
     const map = rt.map;
-    const unitY = map.stepHeight / map.cellSize;
+    const unitY = map.levelHeight / map.cellSize;
     let surfacesSig = "";
     const build = () => {
       surfacesSig = JSON.stringify(rt.state.surfaces);
@@ -84,7 +82,7 @@ export function View3D({ mode }: { mode: "3d" | "play" }) {
       if (JSON.stringify(rt.state.surfaces) !== surfacesSig) build();
       scene.applyState(rt.state.edges, rt.state.props);
       const c = map.cellAt(rt.state.player.pos);
-      if (c) scene.setPlayer(eyePos(c, map.stepsPerLevel, unitY), rt.state.player.facing, snap);
+      if (c) scene.setPlayer(eyePos(c, unitY), rt.state.player.facing, snap);
     };
     sync(true);
     return rt.subscribe(() => sync(false));

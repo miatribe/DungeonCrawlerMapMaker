@@ -2,18 +2,18 @@
  * Map validation (SPEC §8.8). Errors block export; warnings and info don't.
  */
 import { BUILTIN_CONNECTION_TYPES, BUILTIN_MATERIALS, BUILTIN_PROP_TYPES } from "./defaults";
-import { cellKey, inBounds, OPPOSITE, type Facing, type GridPos } from "./geometry";
+import { cellKey, inBounds, type GridPos } from "./geometry";
 import type { MapDoc } from "./model";
 import { definedIds, walkRefs, type RefKind } from "./refs";
-import { floorAtSide, resolve, type ResolvedMap } from "./resolve";
+import { resolve, type ResolvedMap } from "./resolve";
 import type { Action, Condition, MapEvent, ParamDefSchema, ParamValue, Target } from "./schema";
 import type { z } from "zod";
 
 export type Severity = "error" | "warning" | "info";
 
 export type ProblemCode =
-  | "V-SCHEMA" | "V-BOUNDS" | "V-OVERLAP" | "V-CEIL" | "V-REF" | "V-STATE" | "V-START" | "V-DUPID"
-  | "V-PARAM" | "V-AXIS" | "V-TYPE" | "V-EDGE-VOID" | "V-GAP" | "V-STEP" | "V-UNREACH" | "V-UNUSED";
+  | "V-SCHEMA" | "V-BOUNDS" | "V-REF" | "V-STATE" | "V-START" | "V-DUPID"
+  | "V-PARAM" | "V-AXIS" | "V-TYPE" | "V-EDGE-VOID" | "V-UNREACH" | "V-UNUSED";
 
 export interface Problem {
   code: ProblemCode;
@@ -39,24 +39,6 @@ export function validate(doc: MapDoc, resolved: ResolvedMap = resolve(doc)): Pro
   for (const c of resolved.cells) {
     const w = `cells[${c.key}]`;
     if (!inBounds(c.pos)) err("V-BOUNDS", `Cell ${fmt(c.pos)} is outside the map bounds`, w, c.pos);
-    if (c.ceiling <= c.floor) err("V-CEIL", `Cell ${fmt(c.pos)}: ceiling (${c.ceiling}) must be above floor (${c.floor})`, w, c.pos);
-    if (c.shape.kind !== "flat" && c.floor + c.shape.rise >= c.ceiling)
-      err("V-CEIL", `Cell ${fmt(c.pos)}: the top of the ${c.shape.kind} (${c.floor + c.shape.rise}) reaches the ceiling (${c.ceiling})`, w, c.pos);
-  }
-
-  // Vertical occupancy per column: no two cells may share space.
-  const columns = new Map<string, typeof resolved.cells>();
-  for (const c of resolved.cells) {
-    const k = `${c.pos.x},${c.pos.y}`;
-    (columns.get(k) ?? columns.set(k, []).get(k)!).push(c);
-  }
-  for (const col of columns.values()) {
-    col.sort((a, b) => a.abs.floor - b.abs.floor);
-    for (let i = 1; i < col.length; i++) {
-      const lo = col[i - 1]!, hi = col[i]!;
-      if (hi.abs.floor < lo.abs.ceiling)
-        err("V-OVERLAP", `Cell ${fmt(lo.pos)} (height ${lo.abs.floor}–${lo.abs.ceiling}) overlaps cell ${fmt(hi.pos)} (from ${hi.abs.floor})`, `cells[${hi.key}]`, hi.pos);
-    }
   }
 
   // ---------- edges ----------
@@ -79,18 +61,6 @@ export function validate(doc: MapDoc, resolved: ResolvedMap = resolve(doc)): Pro
     const a = resolved.cellAt(e.from), b = resolved.cellAt(e.to);
     if (!a || !b) {
       warn("V-EDGE-VOID", `Connection ${e.key} has a cell on only ${a || b ? "one side" : "neither side"}`, w, a ? e.from : e.to);
-      continue;
-    }
-    if (e.vertical) {
-      if (a.abs.ceiling !== b.abs.floor)
-        warn("V-GAP", `Vertical connection ${e.key}: ceiling of ${fmt(a.pos)} (${a.abs.ceiling}) doesn't meet floor of ${fmt(b.pos)} (${b.abs.floor})`, w, e.from);
-    } else {
-      if (a.abs.ceiling <= b.abs.floor || b.abs.ceiling <= a.abs.floor)
-        warn("V-GAP", `Connection ${e.key} joins cells that don't overlap vertically`, w, e.from);
-      const passable = ct && Object.values(ct.states).some((s) => s.passable);
-      const fa = floorAtSide(a, e.dir as Facing), fb = floorAtSide(b, OPPOSITE[e.dir] as Facing);
-      if (passable && fa !== null && fb !== null && Math.abs(fa - fb) > resolved.rules.maxStep)
-        warn("V-STEP", `Connection ${e.key}: floor step of ${Math.abs(fa - fb)} exceeds maxStep (${resolved.rules.maxStep})`, w, e.from);
     }
   }
 
@@ -129,9 +99,7 @@ export function validate(doc: MapDoc, resolved: ResolvedMap = resolve(doc)): Pro
     if (r.kind === "cellPos") {
       if (!resolved.cellAt(r.pos)) err("V-REF", `${r.where}: there is no cell at ${fmt(r.pos)}`, r.where, r.pos);
     } else if (r.kind === "edgeAt") {
-      let ok = false;
-      try { ok = !!resolved.edgeAt(r.cell, r.dir, r.toZ); } catch { /* bad vertical toZ */ }
-      if (!ok) err("V-REF", `${r.where}: there is no connection at ${fmt(r.cell)} ${r.dir}`, r.where, r.cell);
+      if (!resolved.edgeAt(r.cell, r.dir)) err("V-REF", `${r.where}: there is no connection at ${fmt(r.cell)} ${r.dir}`, r.where, r.cell);
     } else {
       (used.get(r.kind) ?? used.set(r.kind, new Set()).get(r.kind)!).add(r.id);
       if (!idsOf(r.kind).has(r.id)) err("V-REF", `${r.where}: unknown ${r.kind} "${r.id}"`, r.where);
@@ -141,8 +109,7 @@ export function validate(doc: MapDoc, resolved: ResolvedMap = resolve(doc)): Pro
   // ---------- logic: states, flag types, custom params ----------
   const targetStates = (t: Target): string[] | undefined => {
     if (t.kind === "edge" || t.kind === "edgeAt") {
-      let e;
-      try { e = t.kind === "edge" ? resolved.edgeById(t.id) : resolved.edgeAt(t.cell, t.dir, t.toZ); } catch { return; }
+      const e = t.kind === "edge" ? resolved.edgeById(t.id) : resolved.edgeAt(t.cell, t.dir);
       const ct = e && doc.connectionTypes[e.type];
       return ct && Object.keys(ct.states);
     }

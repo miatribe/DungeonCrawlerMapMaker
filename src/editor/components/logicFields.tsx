@@ -124,8 +124,7 @@ export function useTargetStates(t: Target | undefined): string[] {
   const resolved = useEditor((s) => s.resolved);
   if (!t) return [];
   if (t.kind === "edge" || t.kind === "edgeAt") {
-    let e;
-    try { e = t.kind === "edge" ? resolved.edgeById(t.id) : resolved.edgeAt(t.cell, t.dir, t.toZ); } catch { /* invalid */ }
+    const e = t.kind === "edge" ? resolved.edgeById(t.id) : resolved.edgeAt(t.cell, t.dir);
     return e ? Object.keys(doc.connectionTypes[e.type]?.states ?? {}) : [];
   }
   if (t.kind === "prop") {

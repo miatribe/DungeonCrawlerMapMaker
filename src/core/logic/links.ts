@@ -3,7 +3,7 @@
  * Used for the editor's link overlay and the Inspector's "Logic" section, and handy for
  * engines that want a dependency graph.
  */
-import { canonicalEdge, cellKey, edgeKey, type EdgeKey, type GridPos } from "../geometry";
+import { cellKey, edgeKeyOf, type EdgeKey, type GridPos } from "../geometry";
 import type { MapDoc } from "../model";
 import type { Action, Condition, EventRef, MapEvent, ParamValue, Target } from "../schema";
 
@@ -49,12 +49,8 @@ export function targetRef(doc: MapDoc, t: Target): LogicRef | null {
       return k ? { kind: "edge", key: k } : null;
     }
     case "edgeAt": {
-      try {
-        const k = edgeKey(canonicalEdge(t.cell, t.dir, t.toZ));
-        return doc.edges[k] ? { kind: "edge", key: k } : null;
-      } catch {
-        return null;
-      }
+      const k = edgeKeyOf(t.cell, t.dir);
+      return doc.edges[k] ? { kind: "edge", key: k } : null;
     }
     case "prop": return doc.props[t.id] ? { kind: "prop", id: t.id } : null;
     case "cell": return { kind: "cell", pos: t.pos };

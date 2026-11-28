@@ -4,7 +4,7 @@
  * one stroke = one undo step.
  */
 import {
-  batch, canonicalEdge, cellKey, edgeKey, FACINGS, rectPositions, type Command, type Facing, type GridPos,
+  batch, canonicalEdge, cellKey, edgeKey, edgeKeyOf, FACINGS, rectPositions, type Command, type Facing, type GridPos,
   type ResolvedMap, type Side,
 } from "../core";
 import * as ops from "../core/ops";
@@ -27,8 +27,6 @@ export const TOOLS: { id: ToolId; name: string; key: string; hint: string }[] = 
   { id: "erase", name: "Erase", key: "E", hint: "Drag over cells to erase them. Click a connection to turn it back into a wall." },
   { id: "edge", name: "Connections", key: "D", hint: "Click a cell edge to place the active connection; click again to cycle its state. Right-click makes a wall. Drag along edges to place many." },
   { id: "material", name: "Material", key: "M", hint: "Click a floor or wall face to paint it. Shift paints the whole room, Alt picks a material, right-click resets." },
-  { id: "height", name: "Height", key: "H", hint: "Click or drag over cells to raise them; right-click lowers. In Set mode it paints an exact height instead. Alt picks up a cell's height. = and - nudge the selected or hovered cell from any tool." },
-  { id: "ramp", name: "Ramp / Stairs", key: "S", hint: "Drag in the uphill direction to build a ramp or staircase; each cell rises from where the last one ended. Click near a cell edge for a one-cell ramp toward it. Right-click flattens." },
   { id: "vertical", name: "Vertical connections", key: "U", hint: "Click a cell to connect it down through its floor (or up through its ceiling) with the active type; click again to cycle its state. Shift uses the other direction. Right-click removes." },
   { id: "prop", name: "Props", key: "P", hint: "Click the middle of a cell to place the active prop on the floor, or near a wall to mount it there. Drag a prop to move it, click one to select it, right-click to delete." },
   { id: "start", name: "Start", key: "T", hint: "Click a cell to put the start there; click it again to turn." },
@@ -36,7 +34,7 @@ export const TOOLS: { id: ToolId; name: string; key: string; hint: string }[] = 
 
 export function hitModeFor(tool: ToolId, target: MaterialTarget): HitMode {
   switch (tool) {
-    case "paint": case "room": case "start": case "height": case "ramp": case "vertical": return "cell";
+    case "paint": case "room": case "start": case "vertical": return "cell";
     case "prop": return "auto";
     case "edge": return "edge";
     case "material": return target === "auto" ? "auto" : "cell";
@@ -93,8 +91,8 @@ function answerPick(p: PointerInfo): void {
   }
   const h = hit(p, req.kinds.includes("edge") ? "auto" : "cell");
   if (req.kinds.includes("edge") && h.kind === "edge") {
-    const e = edgeOnSide(s.resolved, h.cell, h.dir);
-    if (e) { done({ kind: "edge", key: e.key }); return; }
+    const k = edgeKeyOf(h.cell, h.dir);
+    if (s.doc.edges[k]) { done({ kind: "edge", key: k }); return; }
   }
   if (req.kinds.includes("cell")) {
     const pos = h.kind === "cell" ? h.pos : h.cell;
@@ -113,16 +111,6 @@ export function pointerDown(p: PointerInfo): void {
   if (s.tool === "prop" && p.button === 0) {
     const pr = propUnder(p);
     if (pr) drag.propId = pr.id;
-  }
-  if (s.tool === "height" && p.alt && p.button === 0) {
-    const c = s.resolved.cellAt({ x: Math.floor(p.wx), y: Math.floor(p.wy), z: s.level });
-    if (c) {
-      const v = s.heightTarget === "ceiling" ? c.ceiling : c.floor;
-      s.set({ heightValue: v, heightMode: "set" });
-      s.notify(`Picked ${s.heightTarget === "ceiling" ? "ceiling" : "floor"} height ${v}`);
-    }
-    drag = null;
-    return;
   }
   if (s.tool === "material" && p.alt && p.button === 0) {
     pickMaterial(p);
@@ -163,18 +151,6 @@ function extend(p: PointerInfo) {
         const f = hitFace(p.wx, p.wy, z);
         s.set({ preview: { cells: [f.pos], mode: s.doc.cells[cellKey(f.pos)] ? "add" : "remove" } });
       }
-      break;
-    }
-    case "height": {
-      const h = hit(p, "cell");
-      if (h.kind === "cell" && s.doc.cells[cellKey(h.pos)]) d.cells.set(cellKey(h.pos), h.pos);
-      s.set({ preview: { cells: [...d.cells.values()], mode: d.button === 2 ? "remove" : "add" } });
-      break;
-    }
-    case "ramp": {
-      const { path } = rampPath(d, p);
-      d.cells = new Map(path.map((c) => [cellKey(c), c]));
-      s.set({ preview: { cells: path, mode: d.button === 2 ? "remove" : "add" } });
       break;
     }
     case "paint":
@@ -239,63 +215,24 @@ function finish(d: Drag, p: PointerInfo) {
       s.select({ props: [id] });
       return;
     }
-    case "height": {
-      const cells = [...d.cells.values()];
-      if (!cells.length) return;
-      const target = s.heightTarget;
-      if (s.heightMode === "step") {
-        const delta = d.button === 2 ? -1 : 1;
-        s.exec(ops.adjustHeights(cells, {
-          ...(target !== "ceiling" && { floor: delta }),
-          ...(target !== "floor" && { ceiling: delta }),
-        }));
-      } else if (d.button === 2) {
-        s.exec(ops.setHeights(cells, {
-          ...(target !== "ceiling" && { floor: 0 }),
-          ...(target !== "floor" && { ceiling: s.doc.stepsPerLevel }),
-        }));
-      } else {
-        const v = s.heightValue;
-        s.exec(ops.setHeights(cells, target === "ceiling" ? { ceiling: v } : target === "floor" ? { floor: v } : { floor: v, keepHeight: true }));
-      }
-      return;
-    }
-    case "ramp": {
-      const { path, toward } = rampPath(d, p);
-      if (d.button === 2) {
-        const cells = path.filter(exists);
-        if (cells.length) s.exec(ops.flattenCells(cells));
-        return;
-      }
-      try {
-        if (s.rampKind === "levelStairs") s.exec(ops.buildLevelStairs(s.doc, path[0]!, toward));
-        else s.exec(ops.buildRamp(path, { kind: s.rampKind, rise: s.rampRise, toward }));
-      } catch (e) {
-        s.notify((e as Error).message, "error");
-      }
-      return;
-    }
     case "vertical": {
       const h = hit(p, "cell");
       if (h.kind !== "cell") return;
       if (!exists(h.pos)) { s.notify("Click an existing cell to connect it up or down.", "error"); return; }
       const dir = d.shift ? (s.verticalDir === "up" ? "down" : "up") : s.verticalDir;
-      if (d.button === 2) { s.exec(ops.connectVertical(s.doc, h.pos, dir, null)); return; }
+      if (d.button === 2) { s.exec(ops.connectVertical(h.pos, dir, null)); return; }
       const type = s.activeVertical;
-      const existing = ops.verticalEdgesOf(s.doc, h.pos, dir).map((k) => [k, s.doc.edges[k]!] as const)[0];
-      if (existing && existing[1].type === type) {
+      const k = edgeKeyOf(h.pos, dir);
+      const existing = s.doc.edges[k];
+      if (existing && existing.type === type) {
         const states = Object.keys(s.doc.connectionTypes[type]?.states ?? {});
         if (states.length > 1) {
-          const next = states[(states.indexOf(existing[1].state) + 1) % states.length]!;
-          s.exec(ops.updateEdge(existing[0], { state: next }));
+          const next = states[(states.indexOf(existing.state) + 1) % states.length]!;
+          s.exec(ops.updateEdge(k, { state: next }));
         }
         return;
       }
-      try {
-        s.exec(ops.connectVertical(s.doc, h.pos, dir, type, { createMissing: s.createMissing }));
-      } catch (e) {
-        s.notify((e as Error).message, "error");
-      }
+      s.exec(ops.connectVertical(h.pos, dir, type, { createMissing: s.createMissing }));
       return;
     }
     case "paint": {
@@ -314,8 +251,7 @@ function finish(d: Drag, p: PointerInfo) {
       if (!d.moved) {
         const h = hit(p, "auto");
         if (h.kind === "edge") {
-          const e = edgeOnSide(s.resolved, h.cell, h.dir);
-          if (e) { s.exec(ops.setEdge(e.at, null)); return; }
+          if (s.doc.edges[edgeKeyOf(h.cell, h.dir)]) { s.exec(ops.setEdge(h, null)); return; }
           d.cells.set(cellKey(h.cell), h.cell);
         }
       }
@@ -324,8 +260,7 @@ function finish(d: Drag, p: PointerInfo) {
       return;
     }
     case "edge": {
-      // Address existing cross-level connections exactly; new ones are same-level.
-      const list = [...d.edges.values()].map((e) => edgeOnSide(s.resolved, e.cell, e.dir)?.at ?? e);
+      const list = [...d.edges.values()];
       if (!list.length) return;
       if (d.button === 2) {
         s.exec(batch("Make walls", list.map((e) => ops.setEdge(e, null))));
@@ -371,8 +306,8 @@ function finish(d: Drag, p: PointerInfo) {
       if (pr) { s.select({ props: [pr.id] }, d.shift); return; }
       const h = hit(p, "auto");
       if (h.kind === "edge") {
-        const e = edgeOnSide(s.resolved, h.cell, h.dir);
-        if (e) { s.select({ edges: [e.key] }, d.shift); return; }
+        const k = edgeKeyOf(h.cell, h.dir);
+        if (s.doc.edges[k]) { s.select({ edges: [k] }, d.shift); return; }
       }
       const pos = h.kind === "cell" ? h.pos : h.cell;
       if (!exists(pos)) { if (!d.shift) s.clearSelection(); return; }
@@ -381,46 +316,6 @@ function finish(d: Drag, p: PointerInfo) {
     }
   }
   void z;
-}
-
-/**
- * The straight run of cells for the ramp tool, and its uphill direction: along the drag's
- * dominant axis, or (for a click) toward the cell edge nearest the click point. Level stairs
- * use only the first cell.
- */
-export function rampPath(d: { startX: number; startY: number }, p: { wx: number; wy: number }, z = S().level, single = S().rampKind === "levelStairs"): { path: GridPos[]; toward: Facing } {
-  const sx = Math.floor(d.startX), sy = Math.floor(d.startY);
-  const dx = Math.floor(p.wx) - sx, dy = Math.floor(p.wy) - sy;
-  let toward: Facing;
-  let n: number;
-  if (dx === 0 && dy === 0) {
-    const h = hitTest(d.startX, d.startY, z, "edge");
-    toward = h.kind === "edge" ? h.dir : "east";
-    n = 0;
-  } else if (Math.abs(dx) >= Math.abs(dy)) {
-    toward = dx > 0 ? "east" : "west";
-    n = Math.abs(dx);
-  } else {
-    toward = dy > 0 ? "south" : "north";
-    n = Math.abs(dy);
-  }
-  if (single) n = 0;
-  const step = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[toward];
-  const path = Array.from({ length: n + 1 }, (_, i) => ({ x: sx + step[0]! * i, y: sy + step[1]! * i, z }));
-  return { path, toward };
-}
-
-/**
- * The connection on one side of a cell, whatever level its far end is on, as an EdgeAt
- * that addresses it exactly (with toZ when it crosses levels).
- */
-export function edgeOnSide(map: ResolvedMap, cell: GridPos, side: Facing): { key: string; at: { cell: GridPos; dir: Facing; toZ?: number } } | null {
-  const found = map.edgesOf(cell).find((e) => e.dir === side);
-  if (found) {
-    const other = found.edge.from.x === cell.x && found.edge.from.y === cell.y && found.edge.from.z === cell.z ? found.edge.to : found.edge.from;
-    return { key: found.edge.key, at: { cell, dir: side, ...(other.z !== cell.z && { toZ: other.z }) } };
-  }
-  return null;
 }
 
 /** Faces the material tool would paint at this pointer position. */
@@ -463,7 +358,7 @@ export function floodRoom(map: ResolvedMap, start: GridPos): GridPos[] {
     if (seen.has(k)) continue;
     seen.set(k, p);
     for (const { edge } of map.edgesOf(p)) {
-      if (edge.vertical || edge.from.z !== edge.to.z) continue;
+      if (edge.vertical) continue;
       const kind = map.connectionTypes[edge.type]?.kind;
       if (kind !== "opening") continue; // doors and gates bound a room
       for (const q of [edge.from, edge.to]) if (map.cellAt(q) && !seen.has(cellKey(q))) stack.push(q);
@@ -478,7 +373,7 @@ export function deleteSelection(): void {
   const cmds: Command[] = [];
   for (const k of s.selection.edges) {
     const e = s.doc.edges[k];
-    if (e) cmds.push(ops.setEdge({ cell: e.from, dir: e.dir, ...(e.toZ !== undefined && { toZ: e.toZ }) }, null));
+    if (e) cmds.push(ops.setEdge({ cell: e.from, dir: e.dir }, null));
   }
   for (const id of s.selection.props) cmds.push(ops.removeProp(id));
   const cells = s.selection.cells.map((k) => s.doc.cells[k]?.pos).filter((p): p is GridPos => !!p);

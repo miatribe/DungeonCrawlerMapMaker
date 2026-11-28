@@ -4,7 +4,7 @@
  * the editor's playtest, or as a reference for engine implementations.
  */
 import { cellKey, OPPOSITE, type Direction, type Facing, type GridPos, type Side } from "../geometry";
-import { floorAtSide, type ResolvedCell, type ResolvedEdge, type ResolvedMap } from "../resolve";
+import type { ResolvedCell, ResolvedEdge, ResolvedMap } from "../resolve";
 import type { Action, Condition, EventRef, MapEvent, ParamValue, Start, Target } from "../schema";
 
 export type FlagValue = boolean | number | string;
@@ -40,7 +40,7 @@ export interface RuntimeOptions {
 
 export type MoveResult =
   | { ok: true; fell?: number; climbed?: "up" | "down" }
-  | { ok: false; reason: "wall" | "closed" | "void" | "step" | "busy" };
+  | { ok: false; reason: "wall" | "closed" | "void" | "busy" };
 
 /**
  * The wall a ladder in this cell leans on: the first of north, east, south, west that is a
@@ -118,7 +118,7 @@ export class Runtime {
     return !!this.edgeState(e)?.passable;
   }
 
-  /** The connection on one side of a cell (any level on the far side). */
+  /** The connection on one side of a cell. */
   edgeOn(pos: GridPos, dir: Direction): ResolvedEdge | undefined {
     return this.map.edgesOf(pos).find((x) => x.dir === dir)?.edge;
   }
@@ -126,13 +126,6 @@ export class Runtime {
   private other(e: ResolvedEdge, pos: GridPos): GridPos {
     const isFrom = e.from.x === pos.x && e.from.y === pos.y && e.from.z === pos.z;
     return isFrom ? e.to : e.from;
-  }
-
-  /** Walking height where a cell meets a side; along a ramp's slope, its midpoint. */
-  private heightAt(c: ResolvedCell, side: Facing): number {
-    const h = floorAtSide(c, side);
-    if (h !== null) return h;
-    return c.abs.floor + (c.shape.kind === "flat" ? 0 : c.shape.rise / 2);
   }
 
   surface(pos: GridPos, side: Side): string | undefined {
@@ -181,12 +174,6 @@ export class Runtime {
     if (!there) {
       this.info("Nothing but void beyond.");
       return { ok: false, reason: "void" };
-    }
-    const fa = this.heightAt(here, d);
-    const fb = this.heightAt(there, OPPOSITE[d] as Facing);
-    if (Math.abs(fa - fb) > this.map.rules.maxStep) {
-      this.info(fb > fa ? "It's too high to climb." : "The drop is too far.");
-      return { ok: false, reason: "step" };
     }
     const fell = this.enter(to);
     return fell ? { ok: true, fell } : { ok: true };
@@ -295,10 +282,8 @@ export class Runtime {
   }
 
   private targetEdge(t: Target): ResolvedEdge | undefined {
-    try {
-      if (t.kind === "edge") return this.map.edgeById(t.id);
-      if (t.kind === "edgeAt") return this.map.edgeAt(t.cell, t.dir, t.toZ);
-    } catch { /* invalid address */ }
+    if (t.kind === "edge") return this.map.edgeById(t.id);
+    if (t.kind === "edgeAt") return this.map.edgeAt(t.cell, t.dir);
     return undefined;
   }
 

@@ -27,20 +27,35 @@ describe("project files", () => {
 
   it("reports schema errors with paths", () => {
     const file = structuredClone(saveProject(threeRooms())) as any;
-    file.map.cells[0].floor = 1.5;
+    file.map.cells[0].pos.x = 1.5;
     const r = loadProject(file);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.problems[0]!.message).toMatch(/^map\.cells\.0\.floor/);
+    if (!r.ok) expect(r.problems[0]!.message).toMatch(/^map\.cells\.0\.pos\.x/);
   });
 
-  it("drops duplicates and normalizes default toZ", () => {
+  it("drops duplicates", () => {
     const file = structuredClone(saveProject(threeRooms())) as any;
     file.map.cells.push(structuredClone(file.map.cells[0]));
-    file.map.edges[0].toZ = file.map.edges[0].from.z;
     const r = loadProject(file);
     if (!r.ok) throw new Error("load failed");
     expect(r.problems.map((p) => p.code)).toEqual(["V-DUPID"]);
-    expect(Object.values(r.doc.edges).every((e) => !("toZ" in e))).toBe(true);
+  });
+
+  it("upgrades format 1 files: heights, ramps, stairs and cross-level edges are dropped", () => {
+    const file = structuredClone(saveProject(threeRooms())) as any;
+    file.formatVersion = 1;
+    Object.assign(file.map, { stepsPerLevel: 4, stepHeight: 0.75, rules: { maxStep: 1 } });
+    delete file.map.levelHeight;
+    Object.assign(file.map.cells[0], { floor: 1, ceiling: 8, shape: { kind: "stairs", rise: 4, toward: "east", treads: 4 } });
+    const edges = file.map.edges.length;
+    file.map.edges.push({ from: { x: 1, y: 1, z: 0 }, dir: "east", toZ: 1, type: "opening", state: "open" });
+    const r = loadProject(file);
+    if (!r.ok) throw new Error(JSON.stringify(r.problems));
+    expect(r.migratedFrom).toBe(1);
+    expect(r.doc.levelHeight).toBe(3);
+    expect("stepsPerLevel" in r.doc || "rules" in r.doc).toBe(false);
+    expect(Object.values(r.doc.cells).some((c) => "floor" in c || "ceiling" in c || "shape" in c)).toBe(false);
+    expect(Object.keys(r.doc.edges)).toHaveLength(edges);
   });
 
   it("migrate applies steps in order", () => {

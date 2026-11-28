@@ -1,6 +1,6 @@
 {
   "format": "dcmm-project",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "app": {
     "name": "DCMM",
     "version": "0.1.0"
@@ -9,8 +9,7 @@
     "id": "trap-gauntlet",
     "name": "Trap Gauntlet",
     "cellSize": 1,
-    "stepsPerLevel": 4,
-    "stepHeight": 0.25,
+    "levelHeight": 1,
     "start": {
       "cell": {
         "x": 0,
@@ -18,9 +17,6 @@
         "z": 0
       },
       "facing": "east"
-    },
-    "rules": {
-      "maxStep": 1
     },
     "defaults": {
       "wall": "stone",

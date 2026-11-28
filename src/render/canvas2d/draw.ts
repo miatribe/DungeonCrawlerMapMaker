@@ -15,7 +15,6 @@ export interface DrawInput {
   height: number;
   ghostAbove: boolean;
   ghostBelow: boolean;
-  showHeights: boolean;
   hover: Hit | null;
   /** Prop id under the cursor, for a hover ring. */
   hoverProp?: string | null;
@@ -76,7 +75,6 @@ function segment(side: Facing, x: number, y: number, inset = 0): [number, number
 export function draw(ctx: CanvasRenderingContext2D, input: DrawInput): void {
   const { map, level, view, width, height } = input;
   const z = view.zoom;
-  const spl = map.stepsPerLevel;
   const px = 1 / z; // one CSS pixel in world units
 
   ctx.save();
@@ -122,61 +120,12 @@ export function draw(ctx: CanvasRenderingContext2D, input: DrawInput): void {
     ghost(level + 1);
   }
 
-  // ---- cells from other levels that extend into this one (tall cells) ----
-  const base = level * spl, top = (level + 1) * spl;
-  ctx.lineWidth = 1.5 * px;
-  for (const c of map.cells) {
-    if (c.pos.z === level || !visible(c)) continue;
-    if (c.abs.ceiling > base && c.abs.floor < top) {
-      ctx.fillStyle = "rgba(224,160,80,0.10)";
-      ctx.fillRect(c.pos.x, c.pos.y, 1, 1);
-      ctx.strokeStyle = "rgba(224,160,80,0.45)";
-      ctx.beginPath();
-      for (let i = -1; i < 1; i += 0.25) {
-        ctx.moveTo(c.pos.x + Math.max(0, i), c.pos.y + Math.max(0, -i));
-        ctx.lineTo(c.pos.x + Math.min(1, 1 + i), c.pos.y + Math.min(1, 1 - i));
-      }
-      ctx.stroke();
-    }
-  }
-
   const cells = map.cells.filter((c) => c.pos.z === level && visible(c));
 
   // ---- floors ----
   for (const c of cells) {
     ctx.fillStyle = fillMat(c.surfaces.down);
     ctx.fillRect(c.pos.x, c.pos.y, 1, 1);
-    // shade by floor height so steps read at a glance
-    const rel = c.floor;
-    if (rel !== 0) {
-      ctx.fillStyle = rel > 0 ? `rgba(255,255,255,${Math.min(0.35, rel * 0.08)})` : `rgba(0,0,0,${Math.min(0.5, -rel * 0.12)})`;
-      ctx.fillRect(c.pos.x, c.pos.y, 1, 1);
-    }
-  }
-
-  // ---- ramp / stairs arrows ----
-  ctx.lineWidth = 2 * px;
-  for (const c of cells) {
-    if (c.shape.kind === "flat") continue;
-    const cx = c.pos.x + 0.5, cy = c.pos.y + 0.5;
-    const d = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[c.shape.toward];
-    ctx.strokeStyle = "rgba(255,255,255,0.75)";
-    if (c.shape.kind === "stairs") {
-      for (let i = 0; i < 4; i++) {
-        const t = -0.3 + i * 0.2;
-        ctx.beginPath();
-        ctx.moveTo(cx + d[0]! * t - d[1]! * 0.3, cy + d[1]! * t - d[0]! * 0.3);
-        ctx.lineTo(cx + d[0]! * t + d[1]! * 0.3, cy + d[1]! * t + d[0]! * 0.3);
-        ctx.stroke();
-      }
-    }
-    ctx.beginPath();
-    ctx.moveTo(cx - d[0]! * 0.35, cy - d[1]! * 0.35);
-    ctx.lineTo(cx + d[0]! * 0.35, cy + d[1]! * 0.35);
-    ctx.lineTo(cx + d[0]! * 0.2 - d[1]! * 0.12, cy + d[1]! * 0.2 - d[0]! * 0.12);
-    ctx.moveTo(cx + d[0]! * 0.35, cy + d[1]! * 0.35);
-    ctx.lineTo(cx + d[0]! * 0.2 + d[1]! * 0.12, cy + d[1]! * 0.2 + d[0]! * 0.12);
-    ctx.stroke();
   }
 
   // ---- vertical connections ----
@@ -201,13 +150,10 @@ export function draw(ctx: CanvasRenderingContext2D, input: DrawInput): void {
     }
   }
 
-  // ---- horizontal connections touching this level ----
+  // ---- horizontal connections on this level ----
   for (const e of map.edges) {
-    if (e.vertical) continue;
-    const here = e.from.z === level ? e.from : e.to.z === level ? e.to : null;
-    if (!here) continue;
-    const side = (here === e.from ? e.dir : e.dir === "east" ? "west" : "north") as Facing;
-    drawEdge(ctx, map, e, here, side, px, e.from.z !== e.to.z);
+    if (e.vertical || e.from.z !== level) continue;
+    drawEdge(ctx, map, e, px);
   }
 
   // ---- props ----
@@ -242,24 +188,6 @@ export function draw(ctx: CanvasRenderingContext2D, input: DrawInput): void {
     ctx.lineWidth = 1.5 * px;
     ctx.beginPath(); ctx.moveTo(0.32, 0); ctx.lineTo(-0.22, -0.22); ctx.lineTo(-0.1, 0); ctx.lineTo(-0.22, 0.22); ctx.closePath();
     ctx.fill(); ctx.stroke();
-    ctx.restore();
-  }
-
-  // ---- height labels ----
-  if (input.showHeights && z >= 28) {
-    ctx.save();
-    ctx.scale(1 / z, 1 / z);
-    ctx.font = "10px ui-monospace, Consolas, monospace";
-    ctx.textBaseline = "top";
-    for (const c of cells) {
-      if (c.floor === 0 && c.ceiling === spl) continue;
-      const label = `${c.floor}/${c.ceiling}`;
-      ctx.fillStyle = "rgba(0,0,0,0.6)";
-      const w = ctx.measureText(label).width;
-      ctx.fillRect(c.pos.x * z + 3, c.pos.y * z + 3, w + 4, 13);
-      ctx.fillStyle = "#fff";
-      ctx.fillText(label, c.pos.x * z + 5, c.pos.y * z + 4);
-    }
     ctx.restore();
   }
 
@@ -439,12 +367,13 @@ function parseKey(k: string): GridPos {
   return { x: x!, y: y!, z: z! };
 }
 
-function drawEdge(ctx: CanvasRenderingContext2D, map: ResolvedMap, e: ResolvedEdge, at: GridPos, side: Facing, px: number, crossLevel: boolean) {
+/** A horizontal connection, drawn on its canonical (east or south) side of `e.from`. */
+function drawEdge(ctx: CanvasRenderingContext2D, map: ResolvedMap, e: ResolvedEdge, px: number) {
   const ct = map.connectionTypes[e.type];
   const kind = ct?.kind ?? "custom";
   const state = ct?.states[e.state];
   const col = (ct?.material && map.materials[ct.material]?.color) || KIND_COLOR[kind] || THEME.accent;
-  const [ax, ay, bx, by] = segment(side, at.x, at.y, 0.15);
+  const [ax, ay, bx, by] = segment(e.dir as Facing, e.from.x, e.from.y, 0.15);
   ctx.save();
   ctx.lineCap = "butt";
   switch (kind) {
@@ -476,7 +405,7 @@ function drawEdge(ctx: CanvasRenderingContext2D, map: ResolvedMap, e: ResolvedEd
       ctx.strokeStyle = state?.passable ? "rgba(180,140,224,0.5)" : "#b48ce0";
       ctx.lineWidth = Math.max(3 * px, 0.08);
       ctx.setLineDash([0.03, 0.07]);
-      const [cx, cy, dx, dy] = segment(side, at.x, at.y);
+      const [cx, cy, dx, dy] = segment(e.dir as Facing, e.from.x, e.from.y);
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(dx, dy); ctx.stroke();
       break;
     }
@@ -485,16 +414,6 @@ function drawEdge(ctx: CanvasRenderingContext2D, map: ResolvedMap, e: ResolvedEd
       ctx.lineWidth = Math.max(4 * px, 0.1);
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
     }
-  }
-  if (crossLevel) {
-    const mx = (ax + bx) / 2, my = (ay + by) / 2;
-    const up = (at === e.from ? e.to.z : e.from.z) > at.z;
-    ctx.setLineDash([]);
-    ctx.fillStyle = THEME.accent;
-    ctx.beginPath();
-    if (up) { ctx.moveTo(mx, my - 0.12); ctx.lineTo(mx - 0.09, my + 0.06); ctx.lineTo(mx + 0.09, my + 0.06); }
-    else { ctx.moveTo(mx, my + 0.12); ctx.lineTo(mx - 0.09, my - 0.06); ctx.lineTo(mx + 0.09, my - 0.06); }
-    ctx.fill();
   }
   ctx.restore();
 }

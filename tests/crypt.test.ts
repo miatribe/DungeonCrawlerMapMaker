@@ -39,12 +39,11 @@ describe("Crypt example", () => {
     expect(rt.state.edges["2,2,0:south"]).toBe("open");
     expect(custom).toEqual(["playSound"]);
 
-    // down the stairs into the vault
+    // down the corridor into the vault
     rt.move("right"); rt.move("back"); rt.move("back");       // (2,2)
     rt.turn("right");             // south
     for (let i = 0; i < 4; i++) expect(rt.move("forward")).toEqual({ ok: true });
     expect(rt.state.player.pos).toEqual(P(2, 6));
-    expect(rt.cell()!.abs.floor).toBe(-2);
 
     // the plate opens the trapdoor; stepping on it drops into the crypt
     expect(rt.state.edges["2,7,-1:up"]).toBe("closed");

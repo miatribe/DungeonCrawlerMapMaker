@@ -52,17 +52,6 @@ describe("edges", () => {
   });
 });
 
-describe("heights", () => {
-  it("drops values that return to default", () => {
-    let doc = run(createMap(), ops.paintCells(room));
-    const p = [{ x: 0, y: 0, z: 0 }];
-    doc = run(doc, ops.adjustHeights(p, { floor: 1, ceiling: 2 }));
-    expect(doc.cells["0,0,0"]).toMatchObject({ floor: 1, ceiling: 6 });
-    doc = run(doc, ops.adjustHeights(p, { floor: -1, ceiling: -2 }));
-    expect(doc.cells["0,0,0"]).toEqual({ pos: { x: 0, y: 0, z: 0 } });
-  });
-});
-
 describe("undo / redo", () => {
   it("round-trips through history", () => {
     const base = createMap();
@@ -83,7 +72,7 @@ describe("undo / redo", () => {
   it("ignores no-op commands and caps history", () => {
     let h = createHistory(3);
     let doc = createMap();
-    const r = apply(doc, h, ops.updateCells([{ x: 9, y: 9, z: 0 }], { floor: 1 }));
+    const r = apply(doc, h, ops.updateCells([{ x: 9, y: 9, z: 0 }], { tags: ["x"] }));
     expect(r.changed).toBe(false);
     for (let i = 0; i < 5; i++) ({ doc, history: h } = apply(doc, h, ops.paintCells([{ x: i, y: 0, z: 0 }])));
     expect(h.past).toHaveLength(3);

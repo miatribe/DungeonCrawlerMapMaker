@@ -40,7 +40,6 @@ export function Viewport() {
         height: size.current.h,
         ghostAbove: s.ghostAbove,
         ghostBelow: s.ghostBelow,
-        showHeights: s.showHeights,
         hover: s.hover,
         hoverProp: s.hoverProp,
         selection: selectionSets(s.selection),

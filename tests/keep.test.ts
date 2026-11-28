@@ -23,12 +23,7 @@ describe("Keep of Echoes example", () => {
     const kinds = (k: string) => r.edges.filter((e) => doc.connectionTypes[e.type]?.kind === k).length;
     for (const k of ["opening", "door", "gate", "wall", "hatch", "ladder", "pit", "grate"]) expect(kinds(k), k).toBeGreaterThan(0);
     expect(r.edges.some((e) => e.type === "open")).toBe(true);
-    expect(r.edges.some((e) => !e.vertical && e.from.z !== e.to.z)).toBe(true); // full-level stairs
-    expect(new Set(r.cells.map((c) => c.shape.kind))).toEqual(new Set(["flat", "ramp", "stairs"]));
     expect(r.levels.map((l) => l.z)).toEqual([-1, 0, 1]);
-    expect(r.cells.some((c) => c.ceiling > doc.stepsPerLevel)).toBe(true);
-    expect(r.cells.some((c) => c.floor < 0)).toBe(true);
-    expect(r.risers.length).toBeGreaterThan(0);
     const actionTypes = new Set<string>(), condTypes = new Set<string>();
     const walkC = (cs: any[]) => cs.forEach((c) => { condTypes.add(c.type); if (c.conditions) walkC(c.conditions); });
     for (const ev of Object.values(doc.events)) {
@@ -62,11 +57,10 @@ describe("Keep of Echoes example", () => {
     expect(rt.state.edges["5,4,0:south"]).toBe("open");
     expect(rt.state.props.hall_lever).toBe("on");
 
-    // across the ramp and down the stairs into the armory
+    // across the hall and down the corridor into the armory
     rt.turn("right"); rt.move("forward"); rt.turn("right");
     for (let i = 0; i < 7; i++) expect(rt.move("forward"), `step ${i}`).toEqual({ ok: true });
     expect(at()).toEqual(P(5, 7));
-    expect(rt.cell()!.abs.floor).toBe(-2);
 
     // the key, the mural, the dart plate and the spike pit
     rt.turn("left"); rt.use();
@@ -80,7 +74,7 @@ describe("Keep of Echoes example", () => {
     expect(rt.state.player.facing).toBe("north");
     expect(rt.state.flags.falls).toBe(1);
 
-    // unlock and open the vault door, climb to the tower
+    // unlock and open the vault door, climb the ladder to the tower
     rt.turn("right"); rt.move("forward"); rt.move("forward");
     expect(at()).toEqual(P(7, 2));
     expect(rt.move("forward")).toEqual({ ok: false, reason: "closed" });
@@ -89,7 +83,10 @@ describe("Keep of Echoes example", () => {
     expect(rt.state.edges["7,2,0:east"]).toBe("closed");
     rt.use();
     expect(rt.state.edges["7,2,0:east"]).toBe("open");
-    rt.move("forward"); rt.move("forward"); rt.move("forward");
+    rt.move("forward"); rt.move("forward");
+    expect(rt.move("forward")).toEqual({ ok: true, climbed: "up" });
+    expect(at()).toEqual(P(9, 2, 1));
+    rt.move("forward");
     expect(at()).toEqual(P(10, 2, 1));
 
     // the button reveals the library; the window only speaks when you face it
@@ -124,13 +121,13 @@ describe("Keep of Echoes example", () => {
     expect(at()).toEqual(P(4, 3, -1));
 
     // the crown, a dip in the pool, and out by the ladder
-    rt.move("left"); rt.use();
+    rt.move("forward"); rt.move("forward"); rt.use();
+    expect(at()).toEqual(P(2, 3, -1));
     expect(rt.state.flags.crown).toBe(true);
-    rt.turn("right"); rt.turn("right");
-    expect(rt.move("forward")).toEqual({ ok: true });
-    expect(rt.cell()!.abs.floor).toBe(-5);
-    rt.move("back");
-    rt.turn("right"); rt.turn("right"); rt.move("forward"); rt.move("right");
+    expect(rt.move("left")).toEqual({ ok: true });
+    expect(rt.surface(at(), "down")).toBe("water");
+    rt.move("right");
+    rt.turn("right"); rt.turn("right"); rt.move("forward");
     expect(at()).toEqual(P(3, 3, -1));
     rt.use();
     expect(at()).toEqual(P(3, 3));

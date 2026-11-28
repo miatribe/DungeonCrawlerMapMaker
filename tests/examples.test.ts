@@ -25,7 +25,7 @@ describe.each([["doors", doors], ["traps", traps], ["geometry", geometry]] as co
 });
 
 describe.each([["doors", doors], ["traps", traps], ["geometry", geometry], ["keep", keep]] as const)("%s example", (name, build) => {
-  it("has no thin walls: rooms meet only through openings and doorways", () => {
+  it("has no thin walls or floors: rooms meet only through openings, doorways and vertical connections", () => {
     // the Keep's secret wall stands in a doorway, like a door
     expect(thinWalls(build(), ["opening", "door", "gate", ...(name === "keep" ? ["wall"] : [])])).toEqual([]);
   });
@@ -151,79 +151,62 @@ describe("Trap Gauntlet", () => {
 });
 
 describe("Geometry Tour", () => {
-  it("uses every kind of geometry", () => {
+  it("uses every vertical connection, with every cell one level tall", () => {
     const doc = geometry();
     const r = resolve(doc);
     const kinds = new Set(r.edges.map((e) => doc.connectionTypes[e.type]!.kind));
     for (const k of ["opening", "hatch", "ladder", "pit", "grate"]) expect(kinds.has(k as never), k).toBe(true);
-    expect(r.edges.some((e) => e.type === "open")).toBe(true);
-    expect(r.edges.filter((e) => !e.vertical && e.from.z !== e.to.z)).toHaveLength(2); // ramp and stairs up a level
-    expect(new Set(r.cells.map((c) => c.shape.kind))).toEqual(new Set(["flat", "ramp", "stairs"]));
-    expect(r.cells.some((c) => c.ceiling > doc.stepsPerLevel)).toBe(true);
-    expect(r.cells.some((c) => c.ceiling < doc.stepsPerLevel)).toBe(true);
-    expect(r.cells.some((c) => c.floor > 0)).toBe(true);
-    expect(r.cells.some((c) => c.floor < 0)).toBe(true);
+    expect(r.edges.filter((e) => e.type === "open").length).toBeGreaterThan(9); // the tall hall plus the shaft
+    expect(r.levels.map((l) => l.z)).toEqual([0, 1]);
   });
 
   it("can be walked from start to finish", () => {
     const { rt, last, at, walk } = play(geometry());
-    const floor = () => rt.cell()!.abs.floor;
 
-    // heights room
-    walk(2); rt.turn("left"); walk(1);
-    expect(rt.cell()!.abs.ceiling).toBe(2);
-    rt.move("back"); rt.turn("right"); walk(1); rt.turn("left"); walk(1);
-    expect(floor()).toBe(1);
-    rt.turn("right"); walk(1);
-    expect(floor()).toBe(2);
-    rt.turn("right"); walk(2); rt.turn("right"); walk(1);
-    expect(floor()).toBe(-1);
-    rt.turn("right"); walk(1); rt.turn("right"); walk(1);
-    expect(at()).toEqual(P(5, 1));
-
-    // tunnel, hall, ramp up to the balcony, pit down, back into the hall
-    walk(5);
-    expect(at()).toEqual(P(10, 1));
-    expect(rt.cell()!.abs.ceiling).toBe(8);
-    rt.turn("right"); walk(3);
-    expect(at()).toEqual(P(10, 4, 1));
-    rt.turn("right"); walk(1);
+    // the tall hall, the ladder up to the balcony, and a drop back to the hall floor
+    walk(3);
+    expect(at()).toEqual(P(4, 1));
+    expect(last()).toMatch(/two levels tall/);
+    rt.turn("right"); walk(1); rt.turn("left"); walk(2); rt.turn("right"); walk(1);
+    expect(at()).toEqual(P(6, 3));
+    rt.use();
+    expect(at()).toEqual(P(6, 3, 1));
+    rt.turn("right"); walk(1); rt.turn("right");
     expect(rt.move("forward")).toEqual({ ok: true, fell: 1 });
-    expect(at()).toEqual(P(8, 4));
-    rt.turn("right"); walk(2); rt.turn("right"); walk(1); rt.turn("left"); walk(1); rt.turn("right"); walk(1);
-    expect(at()).toEqual(P(10, 1));
+    expect(at()).toEqual(P(5, 2));
 
-    // ramp, landing, stairs down, grotto, stairs up a level
+    // the corridor and its ladder up to the upper room
+    rt.turn("right"); walk(1); rt.turn("left"); walk(1); rt.turn("right"); walk(2);
+    expect(at()).toEqual(P(8, 1));
+    expect(rt.move("forward")).toEqual({ ok: true, climbed: "up" });
+    expect(at()).toEqual(P(8, 1, 1));
     walk(2);
-    expect(floor()).toBe(1);
-    walk(3);
-    expect(floor()).toBe(-1);
-    walk(3);
-    expect(at()).toEqual(P(18, 1));
-    walk(1);
-    expect(at()).toEqual(P(19, 1, 1));
-    expect(floor()).toBe(4);
+    expect(at()).toEqual(P(10, 1, 1));
 
     // grate holds, trapdoor opens with the lever
-    rt.turn("left"); walk(1);
+    rt.turn("right"); walk(1);
+    expect(at()).toEqual(P(10, 2, 1));
     expect(last()).toMatch(/grate/);
-    rt.turn("right"); walk(1); rt.turn("left"); rt.use();
-    expect(rt.state.edges["21,0,0:up"]).toBe("open");
-    rt.turn("right");
+    rt.move("back"); rt.turn("left"); walk(2); rt.turn("left"); rt.use();
+    expect(rt.state.edges["12,2,0:up"]).toBe("open");
+    rt.turn("right"); rt.turn("right");
     expect(rt.move("forward")).toEqual({ ok: true, fell: 1 });
-    expect(at()).toEqual(P(21, 0));
+    expect(at()).toEqual(P(12, 2));
 
-    // ladder up, open shaft down, ladder up, pit down
-    rt.turn("right"); walk(2); rt.turn("right"); walk(2);
+    // ladder up, open shaft down
+    rt.turn("left"); walk(1); rt.turn("left"); walk(1);
+    expect(at()).toEqual(P(13, 1));
     rt.use();
-    expect(at()).toEqual(P(19, 2, 1));
-    rt.turn("left"); rt.turn("left");
+    expect(at()).toEqual(P(13, 1, 1));
+    rt.turn("left"); walk(2); rt.turn("left");
     expect(rt.move("forward")).toEqual({ ok: true, fell: 1 });
-    expect(at()).toEqual(P(20, 2));
-    rt.turn("left"); rt.turn("left"); walk(1); rt.use();
-    expect(at()).toEqual(P(19, 2, 1));
-    rt.turn("right"); walk(1); rt.turn("right"); walk(1);
+    expect(at()).toEqual(P(11, 2));
+
+    // ladder up again, pit down
+    rt.turn("left"); walk(2); rt.turn("left"); walk(1); rt.use();
+    expect(at()).toEqual(P(13, 1, 1));
+    rt.turn("right"); rt.turn("right");
     expect(rt.move("forward")).toEqual({ ok: true, fell: 1 });
-    expect(at()).toEqual(P(21, 1));
+    expect(at()).toEqual(P(13, 2));
   });
 });

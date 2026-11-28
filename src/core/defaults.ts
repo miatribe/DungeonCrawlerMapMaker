@@ -75,7 +75,6 @@ export const BUILTIN_PROP_TYPES: Record<string, PropType> = {
 export interface NewMapOptions {
   id?: string;
   name?: string;
-  stepsPerLevel?: number;
 }
 
 export function createMap(opts: NewMapOptions = {}): MapDoc {
@@ -83,10 +82,8 @@ export function createMap(opts: NewMapOptions = {}): MapDoc {
     id: opts.id ?? "untitled",
     name: opts.name ?? "Untitled map",
     cellSize: 1,
-    stepsPerLevel: opts.stepsPerLevel ?? 4,
-    stepHeight: 1 / (opts.stepsPerLevel ?? 4),
+    levelHeight: 1,
     start: null,
-    rules: { maxStep: 1 },
     defaults: { wall: "stone", floor: "flagstone", ceiling: "ceiling" },
     levels: [{ z: 0, name: "Ground" }],
     cells: {},

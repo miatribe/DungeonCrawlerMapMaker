@@ -5,7 +5,7 @@
 import { z } from "zod";
 import type { GridPos } from "./geometry";
 
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 
 // ---------- primitives ----------
 
@@ -41,7 +41,7 @@ export const ParamDefSchema = z.object({
 
 export const TargetSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("edge"), id: Id }),
-  z.object({ kind: z.literal("edgeAt"), cell: GridPosSchema, dir: DirectionSchema, toZ: z.number().int().optional() }),
+  z.object({ kind: z.literal("edgeAt"), cell: GridPosSchema, dir: DirectionSchema }),
   z.object({ kind: z.literal("prop"), id: Id }),
   z.object({ kind: z.literal("cell"), pos: GridPosSchema }),
   z.object({ kind: z.literal("player") }),
@@ -167,13 +167,6 @@ export type FlagDef = z.infer<typeof FlagDefSchema>;
 
 // ---------- geometry ----------
 
-export const CellShapeSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("flat") }),
-  z.object({ kind: z.literal("ramp"), rise: z.number().int().positive(), toward: FacingSchema }),
-  z.object({ kind: z.literal("stairs"), rise: z.number().int().positive(), toward: FacingSchema, treads: z.number().int().positive() }),
-]);
-export type CellShape = z.infer<typeof CellShapeSchema>;
-
 export const SurfacesSchema = z
   .object({
     north: Id, east: Id, south: Id, west: Id, up: Id, down: Id,
@@ -183,11 +176,6 @@ export type Surfaces = z.infer<typeof SurfacesSchema>;
 
 export const CellSchema = z.object({
   pos: GridPosSchema,
-  /** Steps above the level base. Default 0. */
-  floor: z.number().int().optional(),
-  /** Steps above the level base. Default map.stepsPerLevel. */
-  ceiling: z.number().int().optional(),
-  shape: CellShapeSchema.optional(),
   /** Missing sides use map.defaults. */
   surfaces: SurfacesSchema.optional(),
   onEnter: EventRefSchema.optional(),
@@ -202,8 +190,6 @@ export const EdgeSchema = z.object({
   id: Id.optional(),
   from: GridPosSchema,
   dir: CanonicalDirSchema,
-  /** Far cell z, when it isn't the default (from.z for horizontal, from.z+1 for up). */
-  toZ: z.number().int().optional(),
   type: Id,
   state: z.string(),
   onUse: EventRefSchema.optional(),
@@ -239,11 +225,11 @@ export type Start = z.infer<typeof StartSchema>;
 export const MapDataSchema = z.object({
   id: Id,
   name: z.string(),
+  /** World units per cell, horizontally. */
   cellSize: z.number().positive(),
-  stepsPerLevel: z.number().int().min(1).max(64),
-  stepHeight: z.number().positive(),
+  /** World units per level (the height of every cell). */
+  levelHeight: z.number().positive(),
   start: StartSchema.nullable(),
-  rules: z.object({ maxStep: z.number().int().nonnegative() }),
   defaults: z.object({ wall: Id, floor: Id, ceiling: Id }),
   onLoad: EventRefSchema.optional(),
   levels: z.array(LevelSchema),

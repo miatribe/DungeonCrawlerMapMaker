@@ -65,9 +65,7 @@ export function threeRooms(): MapDoc {
 /**
  * "The Keep of Echoes": the flagship example. It uses every feature DCMM has:
  *
- * - 3 levels (Cellar -1, Keep 0, Tower 1); a tall vaulted hall (ceiling 8); a raised dais
- *   reached by a ramp; a staircase run down to a sunken armory; stairs that climb a full
- *   level; a sunken pool.
+ * - 3 levels (Cellar -1, Keep 0, Tower 1), joined only by vertical connections.
  * - Vertical connections of every kind: trapdoor (hatch), ladder, pit, open shaft, grate.
  * - Connections: openings, doors (usable and locked), a secret wall, and a custom
  *   "portcullis" connection type with a parameter.
@@ -81,8 +79,8 @@ export function threeRooms(): MapDoc {
  *   pass-through data.
  *
  * Walkthrough: open the door; pull the hall lever to raise the portcullis; take the key from
- * the armory chest (mind the dart plate and the spike pit); unlock the vault door; climb to
- * the tower; press the button to reveal the library; take the tome; drop down the shaft;
+ * the armory chest (mind the dart plate and the spike pit); unlock the vault door; climb the
+ * ladder to the tower; press the button to reveal the library; take the tome; drop down the shaft;
  * wake the altar on the dais (it opens a trapdoor); fall to the cellar; take the crown; climb
  * the ladder out.
  */
@@ -96,7 +94,9 @@ export function keep(): MapDoc {
   const armory = rectPositions(P(4, 7), P(6, 8));
   const tower = [...rectPositions(P(10, 1, 1), P(12, 2, 1)), P(11, 3, 1)];
   const library = rectPositions(P(10, 4, 1), P(12, 5, 1));
-  const cellar = rectPositions(P(3, 3, -1), P(5, 4, -1));
+  // the cellar lies only under the hall cells it connects to (ladder, trapdoor, grate), so
+  // there are no thin floors; its west end and pool run out from under the keep
+  const cellar = [...rectPositions(P(2, 3, -1), P(5, 3, -1)), P(2, 4, -1)];
 
   doc = run(
     doc,
@@ -144,51 +144,45 @@ export function keep(): MapDoc {
     ops.paintCells(entry),
     ops.setSurface(entry, "walls", "brick"),
     ops.paintCells(hall),
-    ops.setHeights(hall, { ceiling: 8 }),
     ops.setSurface(hall, "down", "carpet"),
     ops.updateCells([P(5, 2)], { tags: ["hall-center"], data: { music: "hall_theme" } }),
-    ops.setHeights(dais, { floor: 1 }),
     ops.setSurface(dais, "down", "marble"),
-    ops.buildRamp([P(5, 2)], { kind: "ramp", rise: 1, toward: "east" }),
     ops.setEdge({ cell: P(2, 1), dir: "east" }, "door", { id: "hall_door" }),
     ops.paintCells(stairRoom),
     ops.setEdge({ cell: P(7, 2), dir: "east" }, "door", { id: "vault_door", state: "locked" }),
-    // ---- sunken armory down a staircase run, behind the portcullis ----
+    // ---- armory down a corridor, behind the portcullis ----
     ops.paintCells([P(5, 5), P(5, 6)]),
-    ops.setHeights([P(5, 6)], { floor: -2 }),
-    ops.buildRamp([P(5, 6), P(5, 5)], { kind: "stairs", rise: 1, toward: "north", treads: 3 }),
     ops.setEdge({ cell: P(5, 4), dir: "south" }, "portcullis", { id: "portcullis" }),
     ops.paintCells(armory),
-    ops.setHeights(armory, { floor: -2 }),
     ops.setEdge({ cell: P(5, 6), dir: "south" }, "opening"),
     ops.setSurface([P(5, 5), P(5, 6), ...armory], "walls", "stone"),
-    // ---- tower (level 1) up a full-level staircase, with a hidden library ----
+    // ---- tower (level 1) up a ladder from the stair room, with a hidden library ----
+    ops.paintCells([P(9, 2, 1)]),
     ops.paintCells(tower),
+    ops.setEdge({ cell: P(9, 2, 1), dir: "east" }, "opening"),
     ops.paintCells(library),
     ops.setSurface(library, "walls", "books"),
     ops.setEdge({ cell: P(11, 3, 1), dir: "south" }, "secretWall", { id: "library_wall" }),
-    // ---- cellar (level -1) under the hall, with a sunken pool ----
+    // ---- cellar (level -1) under the hall, with a pool ----
     ops.paintCells(cellar),
     ops.setSurface(cellar, "walls", "moss"),
     ops.setSurface(cellar, "down", "dirt"),
-    ops.setHeights([P(5, 4, -1)], { floor: -1, ceiling: 3 }), // stays clear of the stairs above
-    ops.setSurface([P(5, 4, -1)], "down", "water"),
+    ops.setSurface([P(2, 4, -1)], "down", "water"),
     ops.setStart({ cell: P(1, 1), facing: "east" }),
   );
-  doc = run(doc, ops.buildLevelStairs(doc, P(9, 2), "east"));
   // vertical connections of every kind
   doc = run(
     doc,
-    ops.connectVertical(doc, P(4, 3), "down", "hatch"),                               // hall -> cellar trapdoor
-    ops.connectVertical(doc, P(3, 3, -1), "up", "ladder"),                            // cellar -> hall ladder
-    ops.connectVertical(doc, P(5, 3, -1), "up", "grate"),                             // look up from the cellar
-    ops.connectVertical(doc, P(6, 8), "down", "pit", { createMissing: true }),        // spike pit under the armory
-    ops.connectVertical(doc, P(12, 5, 1), "down", "open", { createMissing: true }),   // library shaft -> oubliette
+    ops.connectVertical(P(9, 2), "up", "ladder"),                                // stair room -> tower
+    ops.connectVertical(P(4, 3), "down", "hatch"),                               // hall -> cellar trapdoor
+    ops.connectVertical(P(3, 3, -1), "up", "ladder"),                            // cellar -> hall ladder
+    ops.connectVertical(P(5, 3, -1), "up", "grate"),                             // look up from the cellar
+    ops.connectVertical(P(6, 8), "down", "pit", { createMissing: true }),        // spike pit under the armory
+    ops.connectVertical(P(12, 5, 1), "down", "open", { createMissing: true }),   // library shaft -> oubliette
   );
   doc = run(
     doc,
     ops.updateEdge("4,3,-1:up", { id: "trapdoor" }),
-    ops.setHeights([P(6, 8, -1)], { floor: -2, ceiling: 2 }),
     ops.setSurface([P(6, 8, -1)], "all", "stone"),
     ops.setSurface([P(12, 5, 0)], "walls", "moss"),
     ops.updateEdge("5,4,0:south", { params: { sound: "chains_heavy" } }),
@@ -306,7 +300,7 @@ export function keep(): MapDoc {
     ["dart_plate", "pressurePlate", P(4, 7), undefined, undefined, undefined],
     ["tower_button", "button", P(12, 2, 1), "east", "towerButton", undefined],
     ["tome_chest", "chest", P(10, 5, 1), undefined, "takeTome", undefined],
-    ["crown_chest", "chest", P(3, 4, -1), undefined, "takeCrown", undefined],
+    ["crown_chest", "chest", P(2, 3, -1), undefined, "takeCrown", undefined],
   ];
   for (const [id, type, cell, side, onUse, params] of props) {
     doc = run(doc, ops.addProp(doc, { id, type, cell, ...(side && { side }), ...(onUse && { onUse }), ...(params && { params }) }).command);
@@ -317,7 +311,7 @@ export function keep(): MapDoc {
 /**
  * "The Crypt": a small puzzle dungeon that uses most features.
  * Chapel (level 0): light three braziers (custom prop type) to count up a flag and open a
- * secret wall. A staircase run leads down to a vault where a pressure plate opens a trapdoor
+ * secret wall. A corridor leads on to a vault where a pressure plate opens a trapdoor
  * into the crypt (level -1). The sarcophagus fires custom actions; a ladder leads back up.
  */
 export function crypt(): MapDoc {
@@ -347,14 +341,10 @@ export function crypt(): MapDoc {
     ops.setSurface(hall, "walls", "brick"),
     ops.paintCells(corridor),
     ops.paintCells(vault),
-    ops.setHeights(vault, { floor: -2 }),
-    ops.setHeights([P(2, 5)], { floor: -2 }),
-    ops.buildRamp([P(2, 5), P(2, 4)], { kind: "stairs", rise: 1, toward: "north", treads: 3 }),
     ops.setEdge({ cell: P(2, 2), dir: "south" }, "secretWall", { id: "secret" }),
     ops.setEdge({ cell: P(2, 5), dir: "south" }, "opening"),
     ops.setSurface([...corridor, ...vault], "walls", "stone"),
     ops.paintCells(cryptCells),
-    ops.setHeights(cryptCells, { floor: -2, ceiling: 2 }),
     ops.setSurface(cryptCells, "walls", "moss"),
     ops.setSurface(cryptCells, "down", "bone"),
     ops.setLevelName(-1, "Crypt"),
@@ -362,8 +352,8 @@ export function crypt(): MapDoc {
   );
   doc = run(
     doc,
-    ops.connectVertical(doc, P(2, 7), "down", "hatch"),
-    ops.connectVertical(doc, P(3, 8, -1), "up", "ladder"),
+    ops.connectVertical(P(2, 7), "down", "hatch"),
+    ops.connectVertical(P(3, 8, -1), "up", "ladder"),
   );
   doc = run(doc, ops.updateEdge("2,7,-1:up", { id: "crypt_hatch" }));
 
@@ -438,22 +428,20 @@ export function crypt(): MapDoc {
 }
 
 /**
- * Two levels: a ground room with a sunken nook, stairs rising a full level into an upper
- * room, and a pit from the upper room down into a cellar cell.
+ * Two levels: a ground room, a ladder up into an upper room, and a pit from the upper room
+ * down into a cellar cell.
  */
 export function tower(): MapDoc {
   let doc = createMap({ id: "tower", name: "Tower" });
   const ground = rectPositions({ x: 0, y: 0, z: 0 }, { x: 2, y: 2, z: 0 });
-  const stairs = { x: 3, y: 1, z: 0 };
+  const ladder = { x: 3, y: 1, z: 0 };
   const upper = rectPositions({ x: 4, y: 0, z: 1 }, { x: 5, y: 2, z: 1 });
   const cellar = { x: 4, y: 2, z: 0 };
   doc = run(
     doc,
-    ops.paintCells([...ground, stairs]),
-    ops.updateCells([stairs], { shape: { kind: "stairs", rise: 4, toward: "east", treads: 4 }, ceiling: 8 }),
-    ops.adjustHeights([{ x: 0, y: 1, z: 0 }], { floor: -1 }),
-    ops.paintCells(upper),
-    ops.setEdge({ cell: stairs, dir: "east", toZ: 1 }, "opening"),
+    ops.paintCells([...ground, ladder]),
+    ops.paintCells([{ x: 3, y: 1, z: 1 }, ...upper]),
+    ops.setEdge({ cell: ladder, dir: "up" }, "ladder"),
     ops.paintCells([cellar], { autoOpen: false }),
     ops.setEdge({ cell: { x: 4, y: 2, z: 1 }, dir: "down" }, "pit"),
     ops.setSurface(upper, "down", "wood"),

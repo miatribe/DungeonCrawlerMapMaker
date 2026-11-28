@@ -65,11 +65,9 @@ export function buildRuntimeMap(map: ResolvedMap, options: JsonExportOptions, ct
     id: map.id,
     name: map.name,
     cellSize: map.cellSize,
-    stepsPerLevel: map.stepsPerLevel,
-    stepHeight: map.stepHeight,
+    levelHeight: map.levelHeight,
     bounds: map.bounds,
     start: map.start,
-    rules: map.rules,
     defaults: map.defaults,
   };
   if (map.onLoad !== undefined) meta.onLoad = map.onLoad;
@@ -84,7 +82,6 @@ export function buildRuntimeMap(map: ResolvedMap, options: JsonExportOptions, ct
     levels: map.levels,
     cells: map.cells.map(({ key: _key, ...c }) => c),
     edges: map.edges.map(({ key: _key, vertical: _v, ...e }) => e),
-    risers: map.risers,
     props: map.props,
     materials,
     connectionTypes: pick(map.connectionTypes, used?.connectionType),

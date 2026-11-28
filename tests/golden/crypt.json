@@ -1,13 +1,12 @@
 {
   "format": "dcmm-map",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "generator": "DCMM 0.1.0",
   "map": {
     "id": "crypt",
     "name": "The Crypt",
     "cellSize": 1,
-    "stepsPerLevel": 4,
-    "stepHeight": 0.25,
+    "levelHeight": 1,
     "bounds": {
       "min": {
         "x": 0,
@@ -27,9 +26,6 @@
         "z": 0
       },
       "facing": "east"
-    },
-    "rules": {
-      "maxStep": 1
     },
     "defaults": {
       "wall": "stone",
@@ -54,15 +50,6 @@
         "y": 7,
         "z": -1
       },
-      "floor": -2,
-      "ceiling": 2,
-      "abs": {
-        "floor": -6,
-        "ceiling": -2
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "moss",
         "east": "moss",
@@ -77,15 +64,6 @@
         "x": 2,
         "y": 7,
         "z": -1
-      },
-      "floor": -2,
-      "ceiling": 2,
-      "abs": {
-        "floor": -6,
-        "ceiling": -2
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "moss",
@@ -103,15 +81,6 @@
         "y": 7,
         "z": -1
       },
-      "floor": -2,
-      "ceiling": 2,
-      "abs": {
-        "floor": -6,
-        "ceiling": -2
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "moss",
         "east": "moss",
@@ -126,15 +95,6 @@
         "x": 1,
         "y": 8,
         "z": -1
-      },
-      "floor": -2,
-      "ceiling": 2,
-      "abs": {
-        "floor": -6,
-        "ceiling": -2
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "moss",
@@ -151,15 +111,6 @@
         "y": 8,
         "z": -1
       },
-      "floor": -2,
-      "ceiling": 2,
-      "abs": {
-        "floor": -6,
-        "ceiling": -2
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "moss",
         "east": "moss",
@@ -174,15 +125,6 @@
         "x": 3,
         "y": 8,
         "z": -1
-      },
-      "floor": -2,
-      "ceiling": 2,
-      "abs": {
-        "floor": -6,
-        "ceiling": -2
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "moss",
@@ -199,15 +141,6 @@
         "y": 0,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -222,15 +155,6 @@
         "x": 1,
         "y": 0,
         "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "brick",
@@ -247,15 +171,6 @@
         "y": 0,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -270,15 +185,6 @@
         "x": 3,
         "y": 0,
         "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "brick",
@@ -295,15 +201,6 @@
         "y": 0,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -318,15 +215,6 @@
         "x": 0,
         "y": 1,
         "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "brick",
@@ -344,15 +232,6 @@
         "y": 1,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -367,15 +246,6 @@
         "x": 2,
         "y": 1,
         "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "brick",
@@ -392,15 +262,6 @@
         "y": 1,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -415,15 +276,6 @@
         "x": 4,
         "y": 1,
         "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "brick",
@@ -440,15 +292,6 @@
         "y": 2,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -464,15 +307,6 @@
         "y": 2,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -487,15 +321,6 @@
         "x": 2,
         "y": 2,
         "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "brick",
@@ -512,15 +337,6 @@
         "y": 2,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "brick",
         "east": "brick",
@@ -535,15 +351,6 @@
         "x": 4,
         "y": 2,
         "z": 0
-      },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "brick",
@@ -560,15 +367,6 @@
         "y": 3,
         "z": 0
       },
-      "floor": 0,
-      "ceiling": 4,
-      "abs": {
-        "floor": 0,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "stone",
         "east": "stone",
@@ -583,18 +381,6 @@
         "x": 2,
         "y": 4,
         "z": 0
-      },
-      "floor": -1,
-      "ceiling": 4,
-      "abs": {
-        "floor": -1,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "stairs",
-        "rise": 1,
-        "toward": "north",
-        "treads": 3
       },
       "surfaces": {
         "north": "stone",
@@ -611,18 +397,6 @@
         "y": 5,
         "z": 0
       },
-      "floor": -2,
-      "ceiling": 4,
-      "abs": {
-        "floor": -2,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "stairs",
-        "rise": 1,
-        "toward": "north",
-        "treads": 3
-      },
       "surfaces": {
         "north": "stone",
         "east": "stone",
@@ -637,15 +411,6 @@
         "x": 1,
         "y": 6,
         "z": 0
-      },
-      "floor": -2,
-      "ceiling": 4,
-      "abs": {
-        "floor": -2,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "stone",
@@ -663,15 +428,6 @@
         "y": 6,
         "z": 0
       },
-      "floor": -2,
-      "ceiling": 4,
-      "abs": {
-        "floor": -2,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "stone",
         "east": "stone",
@@ -686,15 +442,6 @@
         "x": 3,
         "y": 6,
         "z": 0
-      },
-      "floor": -2,
-      "ceiling": 4,
-      "abs": {
-        "floor": -2,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "stone",
@@ -711,15 +458,6 @@
         "y": 7,
         "z": 0
       },
-      "floor": -2,
-      "ceiling": 4,
-      "abs": {
-        "floor": -2,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "stone",
         "east": "stone",
@@ -735,15 +473,6 @@
         "y": 7,
         "z": 0
       },
-      "floor": -2,
-      "ceiling": 4,
-      "abs": {
-        "floor": -2,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "stone",
         "east": "stone",
@@ -759,15 +488,6 @@
         "y": 7,
         "z": 0
       },
-      "floor": -2,
-      "ceiling": 4,
-      "abs": {
-        "floor": -2,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
-      },
       "surfaces": {
         "north": "stone",
         "east": "stone",
@@ -782,15 +502,6 @@
         "x": 3,
         "y": 8,
         "z": 0
-      },
-      "floor": -2,
-      "ceiling": 4,
-      "abs": {
-        "floor": -2,
-        "ceiling": 4
-      },
-      "shape": {
-        "kind": "flat"
       },
       "surfaces": {
         "north": "stone",
@@ -1452,7 +1163,6 @@
       "state": "open"
     }
   ],
-  "risers": [],
   "props": [
     {
       "id": "brazier_1",

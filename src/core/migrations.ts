@@ -7,7 +7,25 @@ import { FORMAT_VERSION } from "./schema";
 type Raw = Record<string, any>;
 
 export const MIGRATIONS: Record<number, (raw: Raw) => Raw> = {
-  // 1: (raw) => ({ ...raw, formatVersion: 2, ... }),
+  // 1 → 2: every cell is one full level tall. Per-cell floor/ceiling heights, ramps and
+  // stairs are gone, and so are cross-level edges (toZ). Edges that relied on them are dropped.
+  1: (raw) => {
+    const map = { ...(raw.map ?? {}) };
+    const spl = typeof map.stepsPerLevel === "number" ? map.stepsPerLevel : 4;
+    const step = typeof map.stepHeight === "number" ? map.stepHeight : 1 / spl;
+    map.levelHeight = spl * step;
+    delete map.stepsPerLevel;
+    delete map.stepHeight;
+    delete map.rules;
+    if (Array.isArray(map.cells)) {
+      map.cells = map.cells.map((c: Raw) => {
+        const { floor: _f, ceiling: _c, shape: _s, ...rest } = c;
+        return rest;
+      });
+    }
+    if (Array.isArray(map.edges)) map.edges = map.edges.filter((e: Raw) => e.toZ === undefined);
+    return { ...raw, formatVersion: 2, map };
+  },
 };
 
 export type MigrationResult =

@@ -503,7 +503,7 @@ export class MapScene {
     const x = Math.floor(p.x), y = Math.floor(p.z);
     const h = p.y / this.mesh.unitY;
     const col = this.map.cells.filter((c) => c.pos.x === x && c.pos.y === y);
-    const c = col.find((c) => h >= c.abs.floor - 0.6 && h <= c.abs.ceiling + 0.1) ?? col[0];
+    const c = col.find((c) => c.pos.z === Math.floor(h)) ?? col[0];
     return c ? { cell: c.pos } : null;
   }
 

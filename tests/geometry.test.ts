@@ -4,9 +4,9 @@ import { canonicalEdge, edgeKey, edgeKeyOf, edgeTo, rectPositions } from "../src
 describe("canonical edges", () => {
   const p = { x: 3, y: 2, z: 0 };
 
-  it("keeps east/south/up as-is and drops default toZ", () => {
+  it("keeps east/south/up as-is", () => {
     expect(canonicalEdge(p, "east")).toEqual({ from: p, dir: "east" });
-    expect(canonicalEdge(p, "south", 0)).toEqual({ from: p, dir: "south" });
+    expect(canonicalEdge(p, "south")).toEqual({ from: p, dir: "south" });
     expect(canonicalEdge(p, "up")).toEqual({ from: p, dir: "up" });
   });
 
@@ -22,19 +22,10 @@ describe("canonical edges", () => {
     expect(edgeKeyOf(p, "up")).toBe(edgeKeyOf({ x: 3, y: 2, z: 1 }, "down"));
   });
 
-  it("handles cross-level horizontal edges", () => {
-    const a = canonicalEdge(p, "east", 1);
-    expect(a).toEqual({ from: p, dir: "east", toZ: 1 });
-    expect(edgeKey(a)).toBe("3,2,0:east>1");
-    expect(edgeTo(a)).toEqual({ x: 4, y: 2, z: 1 });
-    // same boundary seen from the upper cell
-    expect(canonicalEdge({ x: 4, y: 2, z: 1 }, "west", 0)).toEqual(a);
-  });
-
-  it("supports tall vertical spans and rejects bad ones", () => {
-    expect(edgeTo(canonicalEdge(p, "up", 2))).toEqual({ x: 3, y: 2, z: 2 });
-    expect(() => canonicalEdge(p, "up", 0)).toThrow();
-    expect(() => canonicalEdge(p, "down", 1)).toThrow();
+  it("keys and resolves the far cell", () => {
+    expect(edgeKey(canonicalEdge(p, "west"))).toBe("2,2,0:east");
+    expect(edgeTo(canonicalEdge(p, "east"))).toEqual({ x: 4, y: 2, z: 0 });
+    expect(edgeTo(canonicalEdge(p, "down"))).toEqual(p);
   });
 
   it("enumerates rectangles", () => {

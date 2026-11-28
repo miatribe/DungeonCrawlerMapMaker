@@ -46,31 +46,13 @@ describe("validate", () => {
     expect(codes(doc).filter((c) => c === "V-TYPE")).toHaveLength(2);
   });
 
-  it("detects overlapping cells across levels", () => {
-    let doc = run(createMap(), ops.paintCells([{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }]));
-    expect(codes(doc)).not.toContain("V-OVERLAP");
-    doc = run(doc, ops.adjustHeights([{ x: 0, y: 0, z: 0 }], { ceiling: 1 }));
-    expectCode(doc, "V-OVERLAP");
-  });
-
-  it("checks ceilings and ramp tops", () => {
-    let doc = run(createMap(), ops.paintCells([{ x: 0, y: 0, z: 0 }]));
-    expectCode(run(doc, ops.adjustHeights([{ x: 0, y: 0, z: 0 }], { floor: 4 })), "V-CEIL");
-    doc = run(doc, ops.updateCells([{ x: 0, y: 0, z: 0 }], { shape: { kind: "ramp", rise: 4, toward: "east" } }));
-    expectCode(doc, "V-CEIL");
-  });
-
-  it("checks axis, void edges, gaps and steps", () => {
+  it("checks axis and void edges", () => {
     let doc = run(createMap(), ops.paintCells([{ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }]));
     doc = run(doc, ops.setEdge({ cell: { x: 0, y: 0, z: 0 }, dir: "east" }, "hatch"));
     expectCode(doc, "V-AXIS");
-    doc = run(doc, ops.setEdge({ cell: { x: 0, y: 0, z: 0 }, dir: "east" }, "opening"), ops.adjustHeights([{ x: 1, y: 0, z: 0 }], { floor: 2 }));
-    expectCode(doc, "V-STEP");
+    doc = run(doc, ops.setEdge({ cell: { x: 0, y: 0, z: 0 }, dir: "east" }, "opening"));
     doc = run(doc, ops.setEdge({ cell: { x: 0, y: 0, z: 0 }, dir: "west" }, "door"));
     expectCode(doc, "V-EDGE-VOID");
-    doc = run(doc, ops.paintCells([{ x: 0, y: 0, z: 1 }], { autoOpen: false }), ops.adjustHeights([{ x: 0, y: 0, z: 0 }], { ceiling: -1 }));
-    doc = run(doc, ops.setEdge({ cell: { x: 0, y: 0, z: 0 }, dir: "up" }, "open"));
-    expectCode(doc, "V-GAP");
   });
 
   it("warns about unreachable cells but counts teleport targets", () => {

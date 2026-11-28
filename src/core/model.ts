@@ -24,7 +24,7 @@ export function toDoc(data: MapData): MapDoc {
 export function fromDoc(doc: MapDoc): MapData {
   const cells = Object.values(doc.cells).sort((a, b) => comparePos(a.pos, b.pos));
   const edges = Object.values(doc.edges).sort(
-    (a, b) => comparePos(a.from, b.from) || a.dir.localeCompare(b.dir) || (a.toZ ?? 0) - (b.toZ ?? 0),
+    (a, b) => comparePos(a.from, b.from) || a.dir.localeCompare(b.dir),
   );
   const props = Object.values(doc.props).sort((a, b) => a.id.localeCompare(b.id));
   return { ...doc, cells, edges, props };

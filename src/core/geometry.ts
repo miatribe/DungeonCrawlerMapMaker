@@ -78,67 +78,39 @@ export function add(p: GridPos, d: GridPos): GridPos {
   return { x: p.x + d.x, y: p.y + d.y, z: p.z + d.z };
 }
 
-/** Default z of the cell on the far side of an edge leaving `from` in `dir`. */
-export function defaultToZ(from: GridPos, dir: Direction): number {
-  return from.z + DELTA[dir].z;
-}
-
-/**
- * An edge position in canonical form. `toZ` is the z of the far cell. It defaults to
- * `from.z` for horizontal edges and `from.z + 1` for `up`. A horizontal edge with a
- * different toZ joins cells on different levels (e.g. the top of a stair that rises a full
- * level). An `up` edge with toZ > z+1 spans a tall cell.
- */
+/** An edge position in canonical form: from its west, north or lower cell. */
 export interface EdgePos {
   from: GridPos;
   dir: CanonicalDir;
-  toZ?: number;
 }
 
-/**
- * Normalize any (cell, direction, far-z) triple to canonical form.
- * Throws for a vertical edge whose far cell isn't strictly above/below.
- */
-export function canonicalEdge(from: GridPos, dir: Direction, toZ?: number): EdgePos {
-  const farZ = toZ ?? defaultToZ(from, dir);
-  let out: EdgePos;
+/** Normalize any (cell, direction) pair to canonical form. */
+export function canonicalEdge(from: GridPos, dir: Direction): EdgePos {
   switch (dir) {
     case "east":
     case "south":
-      out = { from: { ...from }, dir, toZ: farZ };
-      break;
-    case "west":
-      out = { from: { x: from.x - 1, y: from.y, z: farZ }, dir: "east", toZ: from.z };
-      break;
-    case "north":
-      out = { from: { x: from.x, y: from.y - 1, z: farZ }, dir: "south", toZ: from.z };
-      break;
     case "up":
-      if (farZ <= from.z) throw new Error(`up edge must go to a higher z (got ${from.z}→${farZ})`);
-      out = { from: { ...from }, dir: "up", toZ: farZ };
-      break;
+      return { from: { ...from }, dir };
+    case "west":
+      return { from: { x: from.x - 1, y: from.y, z: from.z }, dir: "east" };
+    case "north":
+      return { from: { x: from.x, y: from.y - 1, z: from.z }, dir: "south" };
     case "down":
-      if (farZ >= from.z) throw new Error(`down edge must go to a lower z (got ${from.z}→${farZ})`);
-      out = { from: { x: from.x, y: from.y, z: farZ }, dir: "up", toZ: from.z };
-      break;
+      return { from: { x: from.x, y: from.y, z: from.z - 1 }, dir: "up" };
   }
-  if (out.toZ === defaultToZ(out.from, out.dir)) delete out.toZ;
-  return out;
 }
 
 export function edgeKey(e: EdgePos): EdgeKey {
-  const base = `${e.from.x},${e.from.y},${e.from.z}:${e.dir}`;
-  return e.toZ === undefined ? base : `${base}>${e.toZ}`;
+  return `${e.from.x},${e.from.y},${e.from.z}:${e.dir}`;
 }
 
-export function edgeKeyOf(from: GridPos, dir: Direction, toZ?: number): EdgeKey {
-  return edgeKey(canonicalEdge(from, dir, toZ));
+export function edgeKeyOf(from: GridPos, dir: Direction): EdgeKey {
+  return edgeKey(canonicalEdge(from, dir));
 }
 
 /** The far cell position of a canonical edge. */
 export function edgeTo(e: EdgePos): GridPos {
-  const d = DELTA[e.dir];
-  return { x: e.from.x + d.x, y: e.from.y + d.y, z: e.toZ ?? defaultToZ(e.from, e.dir) };
+  return add(e.from, DELTA[e.dir]);
 }
 
 /** Both cell positions an edge joins: [canonical from, far]. */

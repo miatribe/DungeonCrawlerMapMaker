@@ -15,7 +15,7 @@ export type RefKind = "material" | "connectionType" | "propType" | "customType" 
 export type RefSite =
   | { kind: RefKind; id: string; where: string; set: (id: string) => void }
   | { kind: "cellPos"; pos: GridPos; where: string; role?: "teleport" }
-  | { kind: "edgeAt"; cell: GridPos; dir: Direction; toZ?: number; where: string };
+  | { kind: "edgeAt"; cell: GridPos; dir: Direction; where: string };
 
 type ParamDef = z.infer<typeof ParamDefSchema>;
 
@@ -45,7 +45,7 @@ export function walkRefs(doc: MapDoc, visit: (r: RefSite) => void): void {
     if (t.kind === "edge") id("edge", t, "id", where);
     else if (t.kind === "prop") id("prop", t, "id", where);
     else if (t.kind === "cell") visit({ kind: "cellPos", pos: t.pos, where });
-    else if (t.kind === "edgeAt") visit({ kind: "edgeAt", cell: t.cell, dir: t.dir, toZ: t.toZ, where });
+    else if (t.kind === "edgeAt") visit({ kind: "edgeAt", cell: t.cell, dir: t.dir, where });
   };
 
   const condition = (c: Condition, where: string) => {

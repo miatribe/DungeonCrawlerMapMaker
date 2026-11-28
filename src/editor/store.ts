@@ -14,7 +14,7 @@ import trapsText from "../../examples/trap-gauntlet.dcmm?raw";
 import geometryText from "../../examples/geometry-tour.dcmm?raw";
 import keepText from "../../examples/keep-of-echoes.dcmm?raw";
 
-export type ToolId = "select" | "paint" | "room" | "erase" | "edge" | "material" | "height" | "ramp" | "vertical" | "prop" | "start";
+export type ToolId = "select" | "paint" | "room" | "erase" | "edge" | "material" | "vertical" | "prop" | "start";
 export type DockTab = "levels" | "events" | "flags" | "types" | "problems";
 export type ViewMode = "2d" | "3d" | "play";
 
@@ -36,8 +36,6 @@ export interface PickRequest {
   resolve: (r: { kind: "cell"; pos: GridPos } | { kind: "edge"; key: string } | { kind: "prop"; id: string }) => void;
 }
 export type MaterialTarget = "auto" | "floor" | "ceiling" | "walls" | "all";
-export type HeightTarget = "floor" | "ceiling" | "both";
-export type RampKind = "ramp" | "stairs" | "levelStairs";
 
 export interface Selection {
   cells: string[];
@@ -82,11 +80,6 @@ export interface EditorStore extends Derived {
   activeVertical: string;
   activeMaterial: string;
   materialTarget: MaterialTarget;
-  heightTarget: HeightTarget;
-  heightMode: "step" | "set";
-  heightValue: number;
-  rampKind: RampKind;
-  rampRise: number;
   verticalDir: "down" | "up";
   createMissing: boolean;
   activeProp: string;
@@ -110,7 +103,6 @@ export interface EditorStore extends Derived {
   view: View;
   ghostAbove: boolean;
   ghostBelow: boolean;
-  showHeights: boolean;
   selection: Selection;
   hover: Hit | null;
   hoverProp: string | null;
@@ -138,6 +130,14 @@ export interface EditorStore extends Derived {
   projectText(): string;
   markSaved(fileName: string | null, handle: FileHandle | undefined): void;
   focusCell(x: number, y: number, z: number): void;
+}
+
+/**
+ * A playtest runs on the map it started with, so replacing the map ends it and returns to
+ * the 2D editor. Other views are left as they are.
+ */
+function leavePlaytest(s: Pick<EditorStore, "viewMode">): Partial<EditorStore> {
+  return s.viewMode === "play" ? { viewMode: "2d", playtest: null, pick: null, preview: null } : { playtest: null };
 }
 
 export const useEditor = create<EditorStore>((set, get) => {
@@ -170,11 +170,6 @@ export const useEditor = create<EditorStore>((set, get) => {
     activeVertical: "hatch",
     activeMaterial: "stone",
     materialTarget: "auto",
-    heightTarget: "floor",
-    heightMode: "step",
-    heightValue: 0,
-    rampKind: "stairs",
-    rampRise: 1,
     verticalDir: "down",
     createMissing: true,
     activeProp: "lever",
@@ -194,7 +189,6 @@ export const useEditor = create<EditorStore>((set, get) => {
     view: { panX: 80, panY: 80, zoom: 36 },
     ghostAbove: false,
     ghostBelow: true,
-    showHeights: true,
     selection: EMPTY_SEL,
     hover: null,
     hoverProp: null,
@@ -247,6 +241,7 @@ export const useEditor = create<EditorStore>((set, get) => {
     newMap() {
       const doc = createMap();
       set({
+        ...leavePlaytest(get()),
         doc, history: createHistory(), ...derive(doc), assets: {}, notes: [],
         fileName: null, fileHandle: undefined, dirty: false, selection: EMPTY_SEL, level: 0,
         view: { panX: 80, panY: 80, zoom: 36 }, tool: "room",
@@ -262,6 +257,7 @@ export const useEditor = create<EditorStore>((set, get) => {
       }
       const v = r.editor.view ?? {};
       set({
+        ...leavePlaytest(get()),
         doc: r.doc,
         history: createHistory(),
         ...derive(r.doc),
