@@ -41,6 +41,18 @@ describe("project files", () => {
     expect(r.problems.map((p) => p.code)).toEqual(["V-DUPID"]);
   });
 
+  it("upgrades format 2 files: a prop's facing becomes its rotation", () => {
+    const file = structuredClone(saveProject(threeRooms())) as any;
+    file.formatVersion = 2;
+    const [a, b, c] = file.map.props;
+    a.facing = "west"; b.facing = "south"; c.facing = "east";
+    const r = loadProject(file);
+    if (!r.ok) throw new Error(JSON.stringify(r.problems));
+    expect(r.migratedFrom).toBe(2);
+    expect([a.id, b.id, c.id].map((id) => r.doc.props[id]!.rotation)).toEqual([90, undefined, 270]);
+    expect(Object.values(r.doc.props).some((p) => "facing" in p)).toBe(false);
+  });
+
   it("upgrades format 1 files: heights, ramps, stairs and cross-level edges are dropped", () => {
     const file = structuredClone(saveProject(threeRooms())) as any;
     file.formatVersion = 1;

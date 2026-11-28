@@ -6,6 +6,10 @@
  *
  * - floor and ceiling: `u` east, `v` south
  * - walls: `u` to the right as you face the wall from inside the cell, `v` up
+ *
+ * A prop can also turn about its surface's normal: `rotation` in degrees, clockwise as you
+ * look at the surface from inside the cell. At 0 a floor prop faces south and a wall prop
+ * stands upright.
  */
 import { DELTA, type Facing, type GridPos, type Side } from "./geometry";
 
@@ -68,4 +72,10 @@ export function offsetAt(cell: GridPos, side: Side | undefined, pt: { x: number;
   if (Math.abs(u) < 0.03) u = 0;
   if (Math.abs(v) < 0.03) v = 0;
   return u === 0 && v === 0 ? undefined : { u, v };
+}
+
+/** A rotation turned by `delta` degrees, kept within [0, 360). */
+export function turnRotation(rotation: number | undefined, delta: number): number {
+  const r = ((((rotation ?? 0) + delta) % 360) + 360) % 360;
+  return Math.round(r * 1000) / 1000;
 }

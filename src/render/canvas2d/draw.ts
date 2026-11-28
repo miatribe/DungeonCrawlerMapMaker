@@ -171,6 +171,15 @@ export function draw(ctx: CanvasRenderingContext2D, input: DrawInput): void {
     ctx.lineWidth = 1.5 * px;
     ctx.beginPath(); ctx.arc(cx, cy, PROP_RADIUS, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     drawPropIcon(ctx, pt?.preview?.icon, p.state, cx, cy, px);
+    if (p.rotation && (!p.side || p.side === "down" || p.side === "up")) {
+      // the front: south at 0, turned clockwise as seen from above (from below for the ceiling)
+      const a = ((p.side === "up" ? -1 : 1) * p.rotation * Math.PI) / 180;
+      const fx = -Math.sin(a), fy = Math.cos(a);
+      ctx.fillStyle = "#fff";
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 1 * px;
+      ctx.beginPath(); ctx.arc(cx + fx * PROP_RADIUS, cy + fy * PROP_RADIUS, 0.045, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
     if (input.hoverProp === p.id) {
       ctx.strokeStyle = THEME.accent; ctx.lineWidth = 2 * px;
       ctx.beginPath(); ctx.arc(cx, cy, 0.2, 0, Math.PI * 2); ctx.stroke();

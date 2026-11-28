@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
+import { batch, turnRotation } from "../core";
+import * as ops from "../core/ops";
 import { openProject, saveProject } from "./actions";
 import { Dock } from "./components/Dock";
 import { ExportDialog } from "./components/ExportDialog";
@@ -42,6 +44,17 @@ function useShortcuts() {
       if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); deleteSelection(); return; }
       if (e.key === "Escape") { if (s.pick) s.set({ pick: null }); else s.clearSelection(); return; }
       if (k === "l" && !e.shiftKey) { s.set({ showAllLinks: !s.showAllLinks }); return; }
+      // [ and ] turn the selected props 15° (Shift: 90°) about their surface
+      const turn = e.key === "[" || e.key === "{" || e.code === "BracketLeft" ? -1 : e.key === "]" || e.key === "}" || e.code === "BracketRight" ? 1 : 0;
+      if (turn && s.selection.props.length) {
+        e.preventDefault();
+        const delta = turn * (e.shiftKey ? 90 : 15);
+        s.exec(batch("Rotate prop", s.selection.props.flatMap((id) => {
+          const p = s.doc.props[id];
+          return p ? [ops.updateProp(id, { rotation: turnRotation(p.rotation, delta) || undefined })] : [];
+        })));
+        return;
+      }
       const tool = TOOLS.find((x) => x.key.toLowerCase() === k);
       if (tool) { s.setTool(tool.id); return; }
     };

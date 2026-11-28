@@ -28,6 +28,7 @@ const SECTIONS: { title: string; rows: [string, string][] }[] = [
       ["Wheel", "Zoom"],
       ["F6", "Toggle 2D / 3D"],
       ["L", "Show all logic links"],
+      ["[ / ]", "Turn the selected prop 15° (Shift: 90°)"],
       ["= / -", "Raise / lower the floor of the selection or hovered cell"],
       ["Shift+= / Shift+-", "Raise / lower the ceiling"],
     ],
@@ -91,7 +92,7 @@ export function HelpDialog() {
       <ol className="small">
         <li><b>Rooms:</b> drag rooms with Room (R), then put doors and gates on cell edges with Connections (D).</li>
         <li><b>Levels:</b> every cell is one level tall. Stack cells on levels and join them with Vertical connections (U) for tall rooms, pits and ladders. Switch levels with PgUp/PgDn.</li>
-        <li><b>Props:</b> place them with Props (P). Drag them with Props or Select to move them along their floor or wall, or with any tool in 3D to move them onto another surface. Set the start with Start (T).</li>
+        <li><b>Props:</b> place them with Props (P). Drag them with Props or Select to move them along their floor or wall, or with any tool in 3D to move them onto another surface. [ and ] turn the selected prop (Shift: 90°). Set the start with Start (T).</li>
         <li><b>Logic:</b> select something and give it a trigger in the Inspector, then build the event in the Events tab. Arrows on the map show what each trigger affects.</li>
         <li><b>Check and export:</b> check the Problems tab, walk the map with F5, then export JSON (Ctrl+E).</li>
       </ol>

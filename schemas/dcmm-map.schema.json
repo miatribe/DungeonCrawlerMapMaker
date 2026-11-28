@@ -11,7 +11,7 @@
         },
         "schemaVersion": {
           "type": "number",
-          "const": 2
+          "const": 3
         },
         "generator": {
           "type": "string"
@@ -862,8 +862,10 @@
                 ],
                 "additionalProperties": false
               },
-              "facing": {
-                "$ref": "#/definitions/root/properties/map/properties/start/anyOf/0/properties/facing"
+              "rotation": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 360
               },
               "state": {
                 "type": "string"

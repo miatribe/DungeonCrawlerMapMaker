@@ -345,8 +345,14 @@ export class MapScene {
     g.userData.propId = p.id;
     g.position.set(...p.pos);
     // face into the room from a wall
+    // Turn to face into the room from a wall (or hang from the ceiling), then turn about the
+    // surface normal. Rotation is clockwise as seen from inside the cell, which is negative
+    // about each normal in three.js.
     const wallYaw: Record<string, number> = { north: 0, south: Math.PI, east: -Math.PI / 2, west: Math.PI / 2 };
-    if (p.mount in wallYaw) g.rotation.y = wallYaw[p.mount]!;
+    const turn = -(p.rotation * Math.PI) / 180;
+    if (p.mount in wallYaw) g.rotation.set(0, wallYaw[p.mount]!, turn, "YXZ");
+    else if (p.mount === "up") g.rotation.set(Math.PI, turn, 0, "XYZ");
+    else g.rotation.y = turn;
     const onWall = p.mount !== "floor" && p.mount !== "up";
     const box = (w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0) => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);

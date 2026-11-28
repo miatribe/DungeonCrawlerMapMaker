@@ -5,7 +5,7 @@
 import { z } from "zod";
 import type { GridPos } from "./geometry";
 
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 3;
 
 // ---------- primitives ----------
 
@@ -207,7 +207,8 @@ export const PropSchema = z.object({
   side: SideSchema.optional(),
   /** Position on the surface, as a fraction of its size from its center (see core/surface.ts). Missing = center. */
   offset: z.object({ u: z.number().min(-0.5).max(0.5), v: z.number().min(-0.5).max(0.5) }).optional(),
-  facing: FacingSchema.optional(),
+  /** Degrees about the surface normal, clockwise as you look at the surface from inside the cell. Missing = 0. */
+  rotation: z.number().gte(0).lt(360).optional(),
   state: z.string(),
   onUse: EventRefSchema.optional(),
   params: ParamsSchema.optional(),

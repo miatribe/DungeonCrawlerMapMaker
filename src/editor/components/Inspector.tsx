@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import {
-  batch, FACINGS, mountOf, OFFSET_LIMIT, type Cell, type Command, type EventRef, type Facing, type GridPos, type Side,
+  batch, FACINGS, mountOf, OFFSET_LIMIT, turnRotation, type Cell, type Command, type EventRef, type GridPos, type Side,
 } from "../../core";
 import * as ops from "../../core/ops";
 import { useEditor } from "../store";
 import { deleteSelection } from "../tools";
 import { NumberField, Row, Select, Swatch, TextField } from "./fields";
 import { LogicSection } from "./LogicSection";
-import { EventRefField, FACING_OPTIONS, ParamForm } from "./logicFields";
+import { EventRefField, ParamForm } from "./logicFields";
 
 const ID_RE = /^[A-Za-z_][A-Za-z0-9_.\-]*$/;
 const ID_HINT = "Ids start with a letter or _ and use letters, digits, _ . -";
@@ -216,10 +216,10 @@ function PropOffset({ id }: { id: string }) {
   };
   return (
     <Row label="Position" hint={`Offset from the center of the ${wall ? "wall" : "surface"}, as a fraction of its size (±${OFFSET_LIMIT}). ${wall ? "Right as you face the wall, then up." : "East, then south."}`}>
-      <span className="btn-group">
-        <span className="muted small">{wall ? "right" : "east"}</span>
+      <span className="num-group">
+        <span className="muted small" title={wall ? "Right, as you face the wall" : "East"}>{wall ? "→" : "E"}</span>
         <NumberField value={u} step={0.05} min={-OFFSET_LIMIT} max={OFFSET_LIMIT} onCommit={(n) => set(n, v)} />
-        <span className="muted small">{wall ? "up" : "south"}</span>
+        <span className="muted small" title={wall ? "Up" : "South"}>{wall ? "↑" : "S"}</span>
         <NumberField value={v} step={0.05} min={-OFFSET_LIMIT} max={OFFSET_LIMIT} onCommit={(n) => set(u, n)} />
         <button className="btn small" disabled={!p.offset} onClick={() => set(0, 0)} title="Move it back to the center">Center</button>
       </span>
@@ -263,7 +263,13 @@ function PropInspector({ id }: { id: string }) {
         <Row label="State"><Select value={p.state} options={(pt?.states ?? []).map((s) => ({ value: s, label: s }))} onChange={(s) => s && exec(ops.updateProp(id, { state: s }))} /></Row>
         <Row label="Placement"><Select value={p.side ?? ""} empty="Floor" options={sideOpts} onChange={(s) => exec(ops.updateProp(id, { side: (s || undefined) as Side | undefined, offset: undefined }))} /></Row>
         <PropOffset id={id} />
-        <Row label="Facing"><Select value={p.facing ?? ""} empty="(any)" options={FACING_OPTIONS} onChange={(f) => exec(ops.updateProp(id, { facing: (f || undefined) as Facing | undefined }))} /></Row>
+        <Row label="Rotation" hint="Degrees about the surface, clockwise as you look at it from inside the cell. At 0 a floor prop faces south. [ and ] turn the selected prop 15° (Shift: 90°).">
+          <span className="num-group">
+            <button className="btn small" onClick={() => exec(ops.updateProp(id, { rotation: turnRotation(p.rotation, -90) || undefined }))} title="Turn 90° anticlockwise">⟲</button>
+            <NumberField value={p.rotation ?? 0} step={15} onCommit={(n) => exec(ops.updateProp(id, { rotation: turnRotation(n, 0) || undefined }))} />
+            <button className="btn small" onClick={() => exec(ops.updateProp(id, { rotation: turnRotation(p.rotation, 90) || undefined }))} title="Turn 90° clockwise">⟳</button>
+          </span>
+        </Row>
         {pt?.params?.length ? (
           <>
             <h3>Parameters</h3>

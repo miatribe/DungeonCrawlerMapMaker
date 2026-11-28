@@ -1,6 +1,6 @@
 /** Form fields for logic data: positions, targets, typed params, event references. */
 import { useId } from "react";
-import { FACINGS, type GridPos, type ParamDefSchema, type ParamValue, type Target } from "../../core";
+import { type GridPos, type ParamDefSchema, type ParamValue, type Target } from "../../core";
 import * as ops from "../../core/ops";
 import { useEditor, type PickKind } from "../store";
 import { NumberField, Select, TextField } from "./fields";
@@ -247,4 +247,3 @@ export function EventRefField({ value, onChange, suggest }: { value: string | un
 }
 
 export const cellLabel = (p: GridPos) => `(${p.x}, ${p.y}, ${p.z})`;
-export const FACING_OPTIONS = FACINGS.map((f) => ({ value: f, label: f }));

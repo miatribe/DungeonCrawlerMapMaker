@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { offsetAt, propAnchor } from "../src/core";
+import { offsetAt, propAnchor, turnRotation } from "../src/core";
+import { propPose } from "../src/render/mesh/buildMesh";
 
 const C = { x: 2, y: 3, z: 0 };
 
@@ -30,5 +31,13 @@ describe("prop surface offsets", () => {
       const offset = { u: -0.15, v: 0.35 };
       expect(offsetAt(C, side, propAnchor({ cell: C, side, offset }))).toEqual(offset);
     }
+  });
+
+  it("keeps rotations within a turn and passes them to the 3D pose", () => {
+    expect(turnRotation(undefined, -15)).toBe(345);
+    expect(turnRotation(350, 90)).toBe(80);
+    expect(turnRotation(90, 0)).toBe(90);
+    expect(propPose({ cell: C, side: "east", rotation: 45 }, 1)).toMatchObject({ mount: "east", rotation: 45 });
+    expect(propPose({ cell: C }, 1).rotation).toBe(0);
   });
 });

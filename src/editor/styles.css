@@ -195,6 +195,9 @@ input[type="color"] { width: 36px; height: 24px; padding: 0; border: 1px solid v
 .add-select { align-self: flex-start; color: var(--mut); }
 .pos-field, .target-field, .event-ref { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .pos-field input[type="number"] { width: 54px; }
+/* a row of small number fields with labels and buttons, e.g. a prop's position and rotation */
+.num-group { display: inline-flex; align-items: center; gap: 4px; }
+.num-group input[type="number"] { width: 52px; }
 .btn.pick { padding: 0 6px; font-size: 14px; line-height: 20px; }
 .btn.pick.active { background: var(--sel); color: #001; border-color: var(--sel); }
 .grid-table { border-collapse: collapse; width: 100%; margin: 4px 0 8px; }

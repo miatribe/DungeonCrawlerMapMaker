@@ -1,6 +1,6 @@
 {
   "format": "dcmm-map",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "generator": "DCMM 0.1.0",
   "map": {
     "id": "three-rooms",

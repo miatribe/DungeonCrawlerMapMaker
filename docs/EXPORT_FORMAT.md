@@ -1,4 +1,4 @@
-# DCMM export format (`dcmm-map`, schema version 2)
+# DCMM export format (`dcmm-map`, schema version 3)
 
 This is a guide for engine developers loading maps exported by DCMM (Dungeon Crawler Map Maker) with the **JSON** exporter. It covers what every field means, how to turn it into geometry, and how the logic is meant to run.
 
@@ -13,7 +13,7 @@ This is a guide for engine developers loading maps exported by DCMM (Dungeon Cra
 ```jsonc
 {
   "format": "dcmm-map",          // always this string
-  "schemaVersion": 2,            // bumped only for breaking changes
+  "schemaVersion": 3,            // bumped only for breaking changes
   "generator": "DCMM 0.1.0",
   "map": { … },                  // name, units, start, defaults
   "levels": [ … ],               // named z layers
@@ -151,7 +151,7 @@ The 3D preview in the editor builds the map this way (see [`buildMesh.ts`](../sr
   ```
 
   `x` and `y` are grid units and `height` is a fraction of the level above the cell's floor.
-- `facing` is optional.
+- `rotation` (optional, default 0) turns the prop about its surface's normal, in degrees from 0 up to 360, clockwise as you look at the surface from inside the cell. At 0 a floor prop's front faces south (+y) and a wall prop stands upright with its front facing into the room. Ceiling props hang upside down; looking up at one, rotation is clockwise. Schema version 3 replaced the old `facing` field with `rotation` (south 0, west 90, north 180, east 270).
 - `params` follow the prop type's `params` definitions (§10). For example, the built-in `sign` has `text`.
 - `preview` is only how the editor draws the prop.
 
@@ -295,7 +295,7 @@ These are the rules the editor's playtest uses. Your engine is free to differ, b
 
 ```ts
 const map = JSON.parse(text);
-if (map.format !== "dcmm-map" || map.schemaVersion !== 2) throw new Error("unsupported map");
+if (map.format !== "dcmm-map" || map.schemaVersion !== 3) throw new Error("unsupported map");
 
 const key = (p) => `${p.x},${p.y},${p.z}`;
 const cells = new Map(map.cells.map((c) => [key(c.pos), c]));

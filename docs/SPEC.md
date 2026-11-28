@@ -170,7 +170,7 @@ interface Prop {
   cell: GridPos;
   side?: Side;            // wall or ceiling ("up") it's mounted on; omitted = the floor
   offset?: { u: number; v: number }; // position on that surface; omitted = its center
-  facing?: Facing;
+  rotation?: number;      // degrees about the surface normal; omitted = 0
   state: string;
   onUse?: EventRef;
   params?: Record<string, ParamValue>;
@@ -188,6 +188,8 @@ interface PropType { // stored in map.propTypes keyed by id
 Built-in prop types: `lever`, `button`, `chest`, `sign`, `pressurePlate`. Props are stored in a map-level `props` list rather than inside cells. That keeps IDs global and makes it easy to move a prop.
 
 **Offset:** a prop sits at the center of its surface unless it has an `offset`. Each axis is a fraction of the surface's size measured from its center, from −0.5 to 0.5; the editor keeps props within ±0.4. On the floor and ceiling, `u` runs east and `v` runs south. On a wall, `u` runs to the right as you face the wall from inside the cell, and `v` runs up (a wall's center is half a level above the floor). New props are placed at the center; dragging one leaves it where it's dropped. In 2D (Props or Select tool) a prop stays on its kind of surface: floor and ceiling props move across cells, wall props slide along the nearest wall and keep their height. In 3D, any tool drags a prop onto any floor, wall or ceiling. `core/surface.ts` converts between offsets and positions.
+
+**Rotation:** a prop turns about its surface's normal by `rotation` degrees, in [0, 360), clockwise as you look at the surface from inside the cell. At 0 a floor prop's front faces south and a wall prop stands upright; ceiling props hang upside down. The Inspector's Rotation row and the `[` / `]` keys (15°, Shift for 90°) turn the selected props. Format 3 replaced the old, unused `facing` field with `rotation` (south 0, west 90, north 180, east 270).
 
 ### 5.2 Triggers
 
@@ -413,7 +415,7 @@ Other shortcuts: `PgUp`/`PgDn` changes level, `Ctrl+Z`/`Ctrl+Shift+Z` undo and r
 Context-sensitive forms:
 - **Cell:** position, floor/ceiling, shape, six surfaces, onEnter/onExit, tags, custom props.
 - **Edge:** ID, type, state, onUse/onBump, params.
-- **Prop:** ID, type, state, side, facing, onUse, params.
+- **Prop:** ID, type, state, placement, position, rotation, onUse, params.
 
 Event references use a picker with "＋ New event". Multi-selection edits the shared fields.
 

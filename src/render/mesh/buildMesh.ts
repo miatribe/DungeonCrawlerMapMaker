@@ -60,6 +60,8 @@ export interface PropPart {
   pos: Vec3;
   /** Wall it hangs on (pointing from the cell center toward that wall), or floor/ceiling. */
   mount: Side | "floor";
+  /** Degrees about the surface normal, clockwise as seen from inside the cell. */
+  rotation: number;
 }
 
 export interface MeshData {
@@ -183,7 +185,7 @@ export function buildMesh(map: ResolvedMap, opts: BuildOptions = {}): MeshData {
 }
 
 /** World position and mount of a prop. Wall props stand just off the wall, into the room. */
-export function propPose(p: Pick<Prop, "cell" | "side" | "offset">, unitY: number): Pick<PropPart, "pos" | "mount"> {
+export function propPose(p: Pick<Prop, "cell" | "side" | "offset" | "rotation">, unitY: number): Pick<PropPart, "pos" | "mount" | "rotation"> {
   const mount = mountOf(p.side);
   const a = propAnchor(p);
   let x = a.x, z = a.y;
@@ -191,7 +193,7 @@ export function propPose(p: Pick<Prop, "cell" | "side" | "offset">, unitY: numbe
     const d = DELTA[mount];
     x -= d.x * 0.04; z -= d.y * 0.04;
   }
-  return { pos: [x, (p.cell.z + a.h) * unitY, z], mount };
+  return { pos: [x, (p.cell.z + a.h) * unitY, z], mount, rotation: p.rotation ?? 0 };
 }
 
 function otherEnd(e: ResolvedEdge, pos: GridPos): GridPos {

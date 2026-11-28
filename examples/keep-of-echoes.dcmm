@@ -1,6 +1,6 @@
 {
   "format": "dcmm-project",
-  "formatVersion": 2,
+  "formatVersion": 3,
   "app": {
     "name": "DCMM",
     "version": "0.1.0"

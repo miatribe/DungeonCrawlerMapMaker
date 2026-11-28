@@ -6,7 +6,7 @@ import {
   StartSchema, TagsSchema,
 } from "../../core/schema";
 
-export const RUNTIME_SCHEMA_VERSION = 2;
+export const RUNTIME_SCHEMA_VERSION = 3;
 
 const Surfaces = z.object({ north: Id, east: Id, south: Id, west: Id, up: Id, down: Id });
 

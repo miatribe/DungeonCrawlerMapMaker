@@ -26,6 +26,19 @@ export const MIGRATIONS: Record<number, (raw: Raw) => Raw> = {
     if (Array.isArray(map.edges)) map.edges = map.edges.filter((e: Raw) => e.toZ === undefined);
     return { ...raw, formatVersion: 2, map };
   },
+  // 2 → 3: a prop's `facing` becomes `rotation` about its surface's normal, in degrees.
+  // A floor prop at rotation 0 faces south, and rotation turns it clockwise seen from above.
+  2: (raw) => {
+    const map = { ...(raw.map ?? {}) };
+    const deg: Record<string, number> = { south: 0, west: 90, north: 180, east: 270 };
+    if (Array.isArray(map.props)) {
+      map.props = map.props.map((p: Raw) => {
+        const { facing, ...rest } = p;
+        return deg[facing] ? { ...rest, rotation: deg[facing] } : rest;
+      });
+    }
+    return { ...raw, formatVersion: 3, map };
+  },
 };
 
 export type MigrationResult =
