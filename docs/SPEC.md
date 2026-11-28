@@ -364,6 +364,7 @@ interface ExportResult {
 - Exporters receive a **`ResolvedMap`**. This is a normalized, validated, read-only view with canonical edges, resolved surfaces and helpful indexes. That way each exporter doesn't have to redo the geometry logic.
 - Exporters register in `exporters/index.ts`. Adding one means writing a single module, with no changes to the editor.
 - The JSON exporter's options are `pretty` (bool), `pruneUnused` (bool) and `includePreviewTextures` (bool).
+- The glTF mesh exporter (`exporters/gltf`, `.glb`) writes the `buildMesh` geometry, one node per level plus nodes for connections and props, with `extras.dcmm` ids that match the JSON export. Its options are `doubleSided`, `includeConnections`, `includeProps` and `propPlaceholders`. See [MESH_EXPORT.md](MESH_EXPORT.md).
 - Importers use the same pattern later (`Importer` interface). In v1 the only importer is the `.dcmm` project file.
 
 ---
@@ -558,7 +559,7 @@ The 2D view in milestone 2 uses Zustand state; history uses Immer patches as spe
 - **Entity spawns:** a map-level `entities[]` list (`{id, type, cell, facing, params}`) with `entityTypes`, following the prop pattern.
 - **Lighting:** `lights[]` (point or ambient, color, intensity, radius) plus optional per-cell `light` levels.
 - **Regions/zones:** `regions[]` (`{id, name, cells: GridPos[] | rect, params}`) for music, fog and encounter tables. These also become trigger sources (`onEnterRegion`).
-- **More exporters:** Godot (`.tscn`/GridMap), Unity (prefab JSON or ScriptableObject), Tiled-style, glTF of the built mesh.
+- **More exporters:** Godot (`.tscn`/GridMap), Unity (prefab JSON or ScriptableObject), Tiled-style.
 - Possibly later: hex grids, solid-block mode, cloud sync.
 
 To make these additions safe, every top-level collection is optional in the schemas, unknown `props`/`params` fields pass through untouched, and adding a field never needs a `schemaVersion` bump. A bump is needed only for breaking changes.

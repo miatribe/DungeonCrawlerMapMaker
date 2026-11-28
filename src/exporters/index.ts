@@ -3,6 +3,7 @@ import type { MapDoc } from "../core/model";
 import { resolve } from "../core/resolve";
 import type { ProjectFile } from "../core/schema";
 import { hasErrors, validate, type Problem } from "../core/validate";
+import { meshExporter } from "./gltf";
 import { jsonExporter } from "./json";
 import type { Exporter, ExportResult } from "./types";
 
@@ -19,6 +20,7 @@ export const getExporter = (id: string): Exporter<any> | undefined => registry.g
 export const listExporters = (): Exporter<any>[] => [...registry.values()];
 
 registerExporter(jsonExporter);
+registerExporter(meshExporter);
 
 export type RunExportResult =
   | { ok: true; result: ExportResult; problems: Problem[] }

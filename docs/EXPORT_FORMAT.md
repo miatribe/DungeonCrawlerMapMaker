@@ -4,6 +4,7 @@ This is a guide for engine developers loading maps exported by DCMM (Dungeon Cra
 
 - **Machine-readable schema:** [`schemas/dcmm-map.schema.json`](../schemas/dcmm-map.schema.json), a JSON Schema you can validate against.
 - **Examples:** [`examples/keep-of-echoes.json`](../examples/keep-of-echoes.json) (uses every feature), [`examples/doors-levers-levels.json`](../examples/doors-levers-levels.json) (doors, levers, conditions over several props, stacked levels and every vertical connection) and [`examples/trap-gauntlet.json`](../examples/trap-gauntlet.json) (delayed events, teleports, falls, surface changes).
+- **Mesh export:** the `.glb` exporter writes the built level for Blender or an engine, in the same world units. See [MESH_EXPORT.md](MESH_EXPORT.md).
 - **Reference implementation:** [`src/core/logic/runtime.ts`](../src/core/logic/runtime.ts) is the headless runtime the editor's playtest uses. It's short, has no UI dependencies, and is the source of truth for the semantics below.
 
 ---

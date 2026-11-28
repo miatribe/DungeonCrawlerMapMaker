@@ -39,6 +39,7 @@ The first time you open DCMM it loads **The Keep of Echoes**, an example map tha
 
 **File → Export** (`Ctrl+E`) writes the map as JSON for your game to load. The project file (`.dcmm`) is what you edit; the export (`.json`) is what your engine reads.
 
+- **3D mesh (.glb)** writes the built level (walls, floors, doors and placeholder props) for Blender or your engine, lined up with the JSON in the same world units. See [docs/MESH_EXPORT.md](docs/MESH_EXPORT.md).
 - Exports use neutral grid coordinates: **x east, y south, z up** (one level per z), with north = −y.
 - Every cell is one cell wide and one level tall.
 - A missing edge between two cells is a wall. Every other edge (openings, doors, gates, hatches and pits) is listed with its type and current state.
