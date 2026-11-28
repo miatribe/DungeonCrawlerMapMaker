@@ -3,7 +3,7 @@ import { apply, batch, createHistory, createMap, resolve, run, undo } from "../s
 import * as ops from "../src/core/ops";
 import { EDGE_BAND, hitFace, hitTest } from "../src/render/canvas2d/hit";
 import { MAX_ZOOM, toScreen, toWorld, zoomAt } from "../src/render/canvas2d/view";
-import { floodRoom } from "../src/editor/tools";
+import { floodRoom, propTarget } from "../src/editor/tools";
 import { overlayLinks, refPoint, triggerCells } from "../src/editor/linkOverlay";
 import { collectLinks } from "../src/core";
 import { propAt, propPoint } from "../src/render/canvas2d/hit";
@@ -52,6 +52,22 @@ describe("editor helpers", () => {
     expect(floodRoom(r, { x: 1, y: 1, z: 0 })).toHaveLength(9); // brick room, gate on the east
     expect(floodRoom(r, { x: 5, y: 2, z: 0 })).toHaveLength(12); // stone room, door to the south
     expect(floodRoom(r, { x: 20, y: 20, z: 0 })).toEqual([{ x: 20, y: 20, z: 0 }]);
+  });
+
+  it("drags props along their own kind of surface in 2D", () => {
+    const anywhere = () => true;
+    const floor = { id: "f", type: "chest", state: "closed", cell: { x: 1, y: 1, z: 0 } };
+    // a floor prop near a wall stays on the floor, at the point it's dropped
+    expect(propTarget(floor, { wx: 1.1, wy: 1.3 }, 0, anywhere)).toEqual({ ...floor, offset: { u: -0.4, v: -0.2 } });
+    // ...and can move to another cell
+    expect(propTarget(floor, { wx: 3.5, wy: 1.5 }, 0, anywhere)).toEqual({ ...floor, cell: { x: 3, y: 1, z: 0 } });
+    expect(propTarget(floor, { wx: 3.5, wy: 1.5 }, 0, () => false)).toBeNull();
+    // a ceiling prop stays on the ceiling
+    expect(propTarget({ ...floor, side: "up" }, { wx: 1.5, wy: 1.7 }, 0, anywhere)).toEqual({ ...floor, side: "up", offset: { u: 0, v: 0.2 } });
+    // a wall prop slides along the nearest wall of the cell and keeps its height
+    const wall = { ...floor, side: "north" as const, offset: { u: 0, v: 0.25 } };
+    expect(propTarget(wall, { wx: 1.8, wy: 1.1 }, 0, anywhere)).toEqual({ ...wall, offset: { u: 0.3, v: 0.25 } });
+    expect(propTarget(wall, { wx: 1.9, wy: 1.6 }, 0, anywhere)).toEqual({ ...wall, side: "east", offset: { u: 0.1, v: 0.25 } });
   });
 
   it("finds props by position, including wall-mounted ones", () => {

@@ -4,8 +4,8 @@
  * one stroke = one undo step.
  */
 import {
-  batch, canonicalEdge, cellKey, edgeKey, edgeKeyOf, FACINGS, offsetAt, rectPositions, type Command, type Facing, type GridPos,
-  type ResolvedMap, type Side,
+  batch, canonicalEdge, cellKey, edgeKey, edgeKeyOf, FACINGS, mountOf, offsetAt, rectPositions, type Command, type Facing, type GridPos,
+  type Prop, type ResolvedMap, type Side,
 } from "../core";
 import * as ops from "../core/ops";
 import { hitFace, hitTest, propAt, type Hit, type HitMode } from "../render/canvas2d/hit";
@@ -21,14 +21,14 @@ export interface PointerInfo {
 }
 
 export const TOOLS: { id: ToolId; name: string; key: string; hint: string }[] = [
-  { id: "select", name: "Select", key: "V", hint: "Click a cell or connection to inspect it. Drag a box to select cells. Shift adds. Delete erases." },
+  { id: "select", name: "Select", key: "V", hint: "Click a cell, connection or prop to inspect it. Drag a box to select cells, or drag a prop to move it. Shift adds. Delete erases." },
   { id: "room", name: "Room", key: "R", hint: "Drag a rectangle to add a room. Right-drag removes cells." },
   { id: "paint", name: "Paint cells", key: "B", hint: "Drag to paint cells; cells in one stroke open into each other. Right-drag erases." },
   { id: "erase", name: "Erase", key: "E", hint: "Drag over cells to erase them. Click a connection to turn it back into a wall." },
   { id: "edge", name: "Connections", key: "D", hint: "Click a cell edge to place the active connection; click again to cycle its state. Right-click makes a wall. Drag along edges to place many." },
   { id: "material", name: "Material", key: "M", hint: "Click a floor or wall face to paint it. Shift paints the whole room, Alt picks a material, right-click resets." },
   { id: "vertical", name: "Vertical connections", key: "U", hint: "Click a cell to connect it down through its floor (or up through its ceiling) with the active type; click again to cycle its state. Shift uses the other direction. Right-click removes." },
-  { id: "prop", name: "Props", key: "P", hint: "Click the middle of a cell to place the active prop on the floor, or near a wall to mount it there. Drag a prop to move it anywhere on a floor or along a wall (it stays where you drop it), click one to select it, right-click to delete. In 3D, drag props with any tool." },
+  { id: "prop", name: "Props", key: "P", hint: "Click the middle of a cell to place the active prop on the floor, or near a wall to mount it there. Drag a prop to move it: floor props move across floors, wall props slide along walls, and they stay where you drop them. The Select tool can drag props too. Click one to select it, right-click to delete. In 3D, drag props with any tool, onto any floor, wall or ceiling." },
   { id: "start", name: "Start", key: "T", hint: "Click a cell to put the start there; click it again to turn." },
 ];
 
@@ -108,7 +108,8 @@ export function pointerDown(p: PointerInfo): void {
     tool: s.tool, button: p.button, shift: p.shift, startX: p.wx, startY: p.wy, moved: false,
     cells: new Map(), edges: new Map(), faces: new Map(),
   };
-  if (s.tool === "prop" && p.button === 0) {
+  // the Props and Select tools can both grab a prop and drag it
+  if ((s.tool === "prop" || s.tool === "select") && p.button === 0) {
     const pr = propUnder(p);
     if (pr) drag.propId = pr.id;
   }
@@ -123,7 +124,8 @@ export function pointerDown(p: PointerInfo): void {
 export function pointerMove(p: PointerInfo): void {
   pointerHover(p);
   if (!drag) return;
-  if (Math.hypot(p.wx - drag.startX, p.wy - drag.startY) > 0.3) drag.moved = true;
+  // props move by small amounts, so a short drag already counts
+  if (Math.hypot(p.wx - drag.startX, p.wy - drag.startY) > (drag.propId ? 0.06 : 0.3)) drag.moved = true;
   extend(p);
 }
 
@@ -131,13 +133,48 @@ export function pointerUp(p: PointerInfo): void {
   if (!drag) return;
   const d = drag;
   drag = null;
-  S().set({ preview: null });
-  finish(d, p);
+  S().set({ preview: null, propDrag: null });
+  if (d.propId) dropProp(d, p);
+  else finish(d, p);
 }
 
 export function cancelDrag(): void {
   drag = null;
-  S().set({ preview: null });
+  S().set({ preview: null, propDrag: null });
+}
+
+/**
+ * Where a dragged prop would land. In 2D a prop stays on its kind of surface: a floor (or
+ * ceiling) prop moves freely across the floors (or ceilings) of any cell, and a wall prop
+ * slides along the nearest wall of the cell under the pointer, keeping its height, which 2D
+ * can't show. Changing the kind of surface is for the Inspector or the 3D view. Null outside
+ * any cell.
+ */
+export function propTarget(prev: Prop, p: { wx: number; wy: number }, z: number, cellExists: (pos: GridPos) => boolean): Prop | null {
+  const wall = mountOf(prev.side) !== "floor" && mountOf(prev.side) !== "up";
+  const h = hitTest(p.wx, p.wy, z, wall ? "edge" : "cell");
+  const cell = h.kind === "cell" ? h.pos : h.cell;
+  if (!cellExists(cell)) return null;
+  const side = h.kind === "edge" ? h.dir : prev.side === "up" ? "up" : undefined;
+  const out: Prop = { ...prev, cell };
+  delete out.side;
+  delete out.offset;
+  const offset = offsetAt(cell, side, { x: p.wx, y: p.wy }, prev.offset?.v ?? 0);
+  if (side) out.side = side;
+  if (offset) out.offset = offset;
+  return out;
+}
+
+/** Finish dragging a prop: a click selects it, a drag moves it. */
+function dropProp(d: Drag, p: PointerInfo) {
+  const s = S();
+  const id = d.propId!;
+  if (!d.moved) { s.select({ props: [id] }, d.tool === "select" && d.shift); return; }
+  const prev = s.doc.props[id];
+  const to = prev && propTarget(prev, p, s.level, (c) => !!s.doc.cells[cellKey(c)]);
+  if (!to) { s.notify("Props must sit in a cell.", "error"); return; }
+  s.exec(ops.updateProp(id, { cell: to.cell, side: to.side, offset: to.offset }));
+  s.select({ props: [id] });
 }
 
 /** Accumulate the gesture and update the preview. */
@@ -145,14 +182,17 @@ function extend(p: PointerInfo) {
   const d = drag!;
   const s = S();
   const z = s.level;
+  if (d.propId) {
+    if (!d.moved) return;
+    const prev = s.doc.props[d.propId];
+    const to = prev ? propTarget(prev, p, z, (c) => !!s.doc.cells[cellKey(c)]) : null;
+    // the prop itself shows where it lands; the cell is only marked when it can't go there
+    s.set({ propDrag: to, preview: to ? null : { cells: [{ x: Math.floor(p.wx), y: Math.floor(p.wy), z }], mode: "remove" } });
+    return;
+  }
   switch (d.tool) {
-    case "prop": {
-      if (d.propId && d.moved) {
-        const f = hitFace(p.wx, p.wy, z);
-        s.set({ preview: { cells: [f.pos], mode: s.doc.cells[cellKey(f.pos)] ? "add" : "remove" } });
-      }
+    case "prop":
       break;
-    }
     case "paint":
     case "erase": {
       const h = hit(p, d.tool === "erase" ? "auto" : "cell");
@@ -196,17 +236,6 @@ function finish(d: Drag, p: PointerInfo) {
     case "prop": {
       const f = hitFace(p.wx, p.wy, z);
       const side = f.side === "down" ? undefined : f.side;
-      if (d.propId) {
-        if (!d.moved) { s.select({ props: [d.propId] }); return; }
-        if (!exists(f.pos)) { s.notify("Props must sit in a cell.", "error"); return; }
-        const prev = s.doc.props[d.propId];
-        // the middle of a cell keeps a ceiling prop on the ceiling
-        const to = side ?? (prev?.side === "up" ? "up" : undefined);
-        const keepV = prev && prev.side === to ? (prev.offset?.v ?? 0) : 0;
-        s.exec(ops.updateProp(d.propId, { cell: f.pos, side: to, offset: offsetAt(f.pos, to, { x: p.wx, y: p.wy }, keepV) }));
-        s.select({ props: [d.propId] });
-        return;
-      }
       if (d.button === 2) {
         const pr = propUnder(p) ?? s.resolved.props.find((x) => x.cell.x === f.pos.x && x.cell.y === f.pos.y && x.cell.z === z);
         if (pr) s.exec(ops.removeProp(pr.id));

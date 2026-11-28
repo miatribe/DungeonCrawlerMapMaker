@@ -4,6 +4,7 @@
  */
 import type { Facing, GridPos } from "../../core/geometry";
 import type { ResolvedCell, ResolvedEdge, ResolvedMap } from "../../core/resolve";
+import type { Prop } from "../../core/schema";
 import { propPoint, PROP_RADIUS, type Hit } from "./hit";
 import { toWorld, type View } from "./view";
 
@@ -23,6 +24,8 @@ export interface DrawInput {
   problemCells: Set<string>;
   /** In-progress tool preview. */
   preview?: { cells?: GridPos[]; mode: "add" | "remove" | "select" };
+  /** A prop being dragged: drawn here instead of where it's stored. */
+  propDrag?: Prop;
   /** Optional per-material preview textures. */
   patterns?: Map<string, CanvasPattern>;
   /** Trigger → effect arrows, in world coordinates. */
@@ -157,7 +160,9 @@ export function draw(ctx: CanvasRenderingContext2D, input: DrawInput): void {
   }
 
   // ---- props ----
-  for (const p of map.props) {
+  for (const stored of map.props) {
+    const dragged = input.propDrag?.id === stored.id;
+    const p = dragged ? input.propDrag! : stored;
     if (p.cell.z !== level) continue;
     const pt = map.propTypes[p.type];
     const { x: cx, y: cy } = propPoint(p);

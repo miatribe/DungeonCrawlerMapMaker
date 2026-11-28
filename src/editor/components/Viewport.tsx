@@ -48,6 +48,7 @@ export function Viewport() {
         triggerCells: triggerCells(s.resolved),
         patterns: patternsFor(ctx),
         ...(s.preview && { preview: s.preview }),
+        ...(s.propDrag && { propDrag: s.propDrag }),
       });
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(render); };

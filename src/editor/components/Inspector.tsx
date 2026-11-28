@@ -251,7 +251,7 @@ function PropInspector({ id }: { id: string }) {
   return (
     <>
       <Section title={pt?.name ?? p.type} actions={<button className="btn small danger" onClick={() => exec(ops.removeProp(id))}>Delete</button>}>
-        <p className="muted small">In cell ({p.cell.x}, {p.cell.y}, {p.cell.z}) · drag it with the Props tool, or with any tool in 3D, to move it</p>
+        <p className="muted small">In cell ({p.cell.x}, {p.cell.y}, {p.cell.z}) · drag it with the Select or Props tool to move it along its surface, or with any tool in 3D to move it onto another surface</p>
         <Row label="Id" hint="Events refer to props by id. Renaming updates references."><TextField mono value={id} onCommit={rename} /></Row>
         <Row label="Type">
           <Select

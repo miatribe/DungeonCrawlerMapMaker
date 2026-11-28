@@ -8,6 +8,7 @@ import {
 import type { View } from "../render/canvas2d/view";
 import type { Hit } from "../render/canvas2d/hit";
 import type { GridPos } from "../core/geometry";
+import type { Prop } from "../core/schema";
 import type { FileHandle } from "./persistence";
 import basicsText from "../../examples/doors-levers-levels.dcmm?raw";
 import trapsText from "../../examples/trap-gauntlet.dcmm?raw";
@@ -105,6 +106,8 @@ export interface EditorStore extends Derived {
   hover: Hit | null;
   hoverProp: string | null;
   preview: { cells?: GridPos[]; mode: "add" | "remove" | "select" } | null;
+  /** A prop being dragged in 2D, at the spot it would be dropped. Drawn instead of the stored one. */
+  propDrag: Prop | null;
   cursor: { x: number; y: number } | null;
   toast: { text: string; kind: "info" | "error"; at: number } | null;
   exportOpen: boolean;
@@ -135,7 +138,7 @@ export interface EditorStore extends Derived {
  * the 2D editor. Other views are left as they are.
  */
 function leavePlaytest(s: Pick<EditorStore, "viewMode">): Partial<EditorStore> {
-  return s.viewMode === "play" ? { viewMode: "2d", playtest: null, pick: null, preview: null } : { playtest: null };
+  return s.viewMode === "play" ? { viewMode: "2d", playtest: null, pick: null, preview: null, propDrag: null } : { playtest: null };
 }
 
 export const useEditor = create<EditorStore>((set, get) => {
@@ -191,6 +194,7 @@ export const useEditor = create<EditorStore>((set, get) => {
     hover: null,
     hoverProp: null,
     preview: null,
+    propDrag: null,
     cursor: null,
     toast: null,
     exportOpen: false,

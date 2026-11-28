@@ -187,7 +187,7 @@ interface PropType { // stored in map.propTypes keyed by id
 
 Built-in prop types: `lever`, `button`, `chest`, `sign`, `pressurePlate`. Props are stored in a map-level `props` list rather than inside cells. That keeps IDs global and makes it easy to move a prop.
 
-**Offset:** a prop sits at the center of its surface unless it has an `offset`. Each axis is a fraction of the surface's size measured from its center, from −0.5 to 0.5; the editor keeps props within ±0.4. On the floor and ceiling, `u` runs east and `v` runs south. On a wall, `u` runs to the right as you face the wall from inside the cell, and `v` runs up (a wall's center is half a level above the floor). New props are placed at the center; dragging one, in 2D with the Props tool or in 3D with any tool, leaves it where it's dropped. `core/surface.ts` converts between offsets and positions.
+**Offset:** a prop sits at the center of its surface unless it has an `offset`. Each axis is a fraction of the surface's size measured from its center, from −0.5 to 0.5; the editor keeps props within ±0.4. On the floor and ceiling, `u` runs east and `v` runs south. On a wall, `u` runs to the right as you face the wall from inside the cell, and `v` runs up (a wall's center is half a level above the floor). New props are placed at the center; dragging one leaves it where it's dropped. In 2D (Props or Select tool) a prop stays on its kind of surface: floor and ceiling props move across cells, wall props slide along the nearest wall and keep their height. In 3D, any tool drags a prop onto any floor, wall or ceiling. `core/surface.ts` converts between offsets and positions.
 
 ### 5.2 Triggers
 
