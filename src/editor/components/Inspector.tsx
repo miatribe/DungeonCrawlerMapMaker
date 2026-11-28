@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import {
-  batch, FACINGS, type Cell, type Command, type EventRef, type Facing, type GridPos, type Side,
+  batch, FACINGS, mountOf, OFFSET_LIMIT, type Cell, type Command, type EventRef, type Facing, type GridPos, type Side,
 } from "../../core";
 import * as ops from "../../core/ops";
 import { useEditor } from "../store";
@@ -202,6 +202,31 @@ function EdgeInspector({ edgeKey }: { edgeKey: string }) {
 
 // ---------- prop ----------
 
+/** Where on its surface a prop sits, as a fraction of the surface from its center. */
+function PropOffset({ id }: { id: string }) {
+  const p = useEditor((s) => s.doc.props[id]);
+  const exec = useEditor((s) => s.exec);
+  if (!p) return null;
+  const wall = mountOf(p.side) !== "floor" && mountOf(p.side) !== "up";
+  const u = p.offset?.u ?? 0, v = p.offset?.v ?? 0;
+  const set = (nu: number, nv: number) => {
+    const c = (n: number) => Math.max(-OFFSET_LIMIT, Math.min(OFFSET_LIMIT, n));
+    const off = { u: c(nu), v: c(nv) };
+    exec(ops.updateProp(id, { offset: off.u === 0 && off.v === 0 ? undefined : off }));
+  };
+  return (
+    <Row label="Position" hint={`Offset from the center of the ${wall ? "wall" : "surface"}, as a fraction of its size (±${OFFSET_LIMIT}). ${wall ? "Right as you face the wall, then up." : "East, then south."}`}>
+      <span className="btn-group">
+        <span className="muted small">{wall ? "right" : "east"}</span>
+        <NumberField value={u} step={0.05} min={-OFFSET_LIMIT} max={OFFSET_LIMIT} onCommit={(n) => set(n, v)} />
+        <span className="muted small">{wall ? "up" : "south"}</span>
+        <NumberField value={v} step={0.05} min={-OFFSET_LIMIT} max={OFFSET_LIMIT} onCommit={(n) => set(u, n)} />
+        <button className="btn small" disabled={!p.offset} onClick={() => set(0, 0)} title="Move it back to the center">Center</button>
+      </span>
+    </Row>
+  );
+}
+
 function PropInspector({ id }: { id: string }) {
   const doc = useEditor((s) => s.doc);
   const exec = useEditor((s) => s.exec);
@@ -226,7 +251,7 @@ function PropInspector({ id }: { id: string }) {
   return (
     <>
       <Section title={pt?.name ?? p.type} actions={<button className="btn small danger" onClick={() => exec(ops.removeProp(id))}>Delete</button>}>
-        <p className="muted small">In cell ({p.cell.x}, {p.cell.y}, {p.cell.z}) · drag it with the Props tool to move it</p>
+        <p className="muted small">In cell ({p.cell.x}, {p.cell.y}, {p.cell.z}) · drag it with the Props tool, or with any tool in 3D, to move it</p>
         <Row label="Id" hint="Events refer to props by id. Renaming updates references."><TextField mono value={id} onCommit={rename} /></Row>
         <Row label="Type">
           <Select
@@ -236,7 +261,8 @@ function PropInspector({ id }: { id: string }) {
           />
         </Row>
         <Row label="State"><Select value={p.state} options={(pt?.states ?? []).map((s) => ({ value: s, label: s }))} onChange={(s) => s && exec(ops.updateProp(id, { state: s }))} /></Row>
-        <Row label="Placement"><Select value={p.side ?? ""} empty="Floor (cell center)" options={sideOpts} onChange={(s) => exec(ops.updateProp(id, { side: (s || undefined) as Side | undefined }))} /></Row>
+        <Row label="Placement"><Select value={p.side ?? ""} empty="Floor" options={sideOpts} onChange={(s) => exec(ops.updateProp(id, { side: (s || undefined) as Side | undefined, offset: undefined }))} /></Row>
+        <PropOffset id={id} />
         <Row label="Facing"><Select value={p.facing ?? ""} empty="(any)" options={FACING_OPTIONS} onChange={(f) => exec(ops.updateProp(id, { facing: (f || undefined) as Facing | undefined }))} /></Row>
         {pt?.params?.length ? (
           <>

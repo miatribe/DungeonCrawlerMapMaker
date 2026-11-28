@@ -1,7 +1,8 @@
 /** 3D views: the orbit overview (mode "3d") and the first-person playtest (mode "play"). */
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { cellKey, type ResolvedCell } from "../../core";
+import { cellKey, offsetAt, type Prop, type ResolvedCell } from "../../core";
+import * as ops from "../../core/ops";
 import { MapScene } from "../../render/three/MapScene";
 import { useEditor } from "../store";
 import { textureFor } from "../textures";
@@ -107,12 +108,61 @@ export function View3D({ mode }: { mode: "3d" | "play" }) {
     return () => { el.removeEventListener("pointerdown", pd); el.removeEventListener("pointerup", pu); };
   }, [mode]);
 
+  // Props: click one to select it, drag it to move it over floors, ceilings and walls. This
+  // listens in the capture phase so a grab never reaches the orbit controls.
+  useEffect(() => {
+    if (mode !== "3d") return;
+    const el = wrap.current!;
+    let drag: { id: string; x: number; y: number; moved: boolean; to: Prop | null } | null = null;
+    const pd = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      const id = sceneRef.current?.pickProp(e.clientX, e.clientY);
+      if (!id) return;
+      e.stopPropagation();
+      el.setPointerCapture(e.pointerId);
+      sceneRef.current!.setOrbitEnabled(false);
+      drag = { id, x: e.clientX, y: e.clientY, moved: false, to: null };
+    };
+    const pm = (e: PointerEvent) => {
+      if (!drag) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
+      drag.moved = true;
+      const s = useEditor.getState();
+      const prop = s.doc.props[drag.id];
+      const hit = sceneRef.current?.pickSurface(e.clientX, e.clientY);
+      if (!prop || !hit) return;
+      const side = hit.side === "down" ? undefined : hit.side;
+      drag.to = { ...prop, cell: hit.cell, side, offset: offsetAt(hit.cell, side, hit.pt) };
+      if (!side) delete drag.to.side;
+      if (!drag.to.offset) delete drag.to.offset;
+      sceneRef.current!.moveProp(drag.to);
+    };
+    const pu = (e: PointerEvent) => {
+      if (!drag) return;
+      const d = drag;
+      drag = null;
+      el.releasePointerCapture(e.pointerId);
+      sceneRef.current?.setOrbitEnabled(true);
+      const s = useEditor.getState();
+      if (d.moved && d.to) s.exec(ops.updateProp(d.id, { cell: d.to.cell, side: d.to.side, offset: d.to.offset }));
+      s.select({ props: [d.id] }, !d.moved && e.shiftKey);
+    };
+    el.addEventListener("pointerdown", pd, { capture: true });
+    el.addEventListener("pointermove", pm);
+    el.addEventListener("pointerup", pu);
+    return () => {
+      el.removeEventListener("pointerdown", pd, { capture: true });
+      el.removeEventListener("pointermove", pm);
+      el.removeEventListener("pointerup", pu);
+    };
+  }, [mode]);
+
   usePlayKeys(mode === "play");
 
   return (
     <div className={`view3d ${mode}`} ref={wrap} tabIndex={-1}>
       {mode === "3d" && (
-        <div className="view3d-hint muted small">Drag to orbit · right-drag to pan · wheel to zoom · click a cell to select it</div>
+        <div className="view3d-hint muted small">Drag to orbit · right-drag to pan · wheel to zoom · click a cell to select it · drag a prop to move it</div>
       )}
       {mode === "play" && <PlayHud />}
     </div>

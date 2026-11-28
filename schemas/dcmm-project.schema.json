@@ -801,6 +801,26 @@
                   "side": {
                     "$ref": "#/definitions/root/properties/map/properties/onLoad/anyOf/1/properties/conditions/items/anyOf/0/properties/target/anyOf/1/properties/dir"
                   },
+                  "offset": {
+                    "type": "object",
+                    "properties": {
+                      "u": {
+                        "type": "number",
+                        "minimum": -0.5,
+                        "maximum": 0.5
+                      },
+                      "v": {
+                        "type": "number",
+                        "minimum": -0.5,
+                        "maximum": 0.5
+                      }
+                    },
+                    "required": [
+                      "u",
+                      "v"
+                    ],
+                    "additionalProperties": false
+                  },
                   "facing": {
                     "$ref": "#/definitions/root/properties/map/properties/start/anyOf/0/properties/facing"
                   },

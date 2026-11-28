@@ -1,4 +1,5 @@
 export * from "./geometry";
+export * from "./surface";
 export * from "./schema";
 export * from "./model";
 export * from "./defaults";

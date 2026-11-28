@@ -58,7 +58,7 @@ The full guide for engine developers is [docs/EXPORT_FORMAT.md](docs/EXPORT_FORM
 | Connections | `D` | Click a cell edge to place the connection chosen in the right panel (door, gate, opening, secret wall). Click it again to cycle its state (closed → open → locked). Right-click makes a wall. Drag along edges to place many. |
 | Material | `M` | Click near a wall to paint that wall face, or the middle of a cell to paint its floor. Shift paints the whole room, Alt picks up a material, right-click resets to the default. The panel also adds and edits materials: name, color, and a texture (a built-in pattern tinted by the color, or an uploaded PNG/JPEG/WebP up to 1024×1024, saved in the project file). |
 | Vertical connections | `U` | Click a cell to put a trapdoor, pit, ladder, opening or grate through its floor (or ceiling; Shift flips). Click again to cycle its state, right-click to remove. Creates the cell on the other level if it's missing. |
-| Props | `P` | Click the middle of a cell to place the prop chosen in the panel on the floor, or near a wall to mount it there. Drag a prop to move it, click one to select it, right-click to delete. |
+| Props | `P` | Click the middle of a cell to place the prop chosen in the panel on the floor, or near a wall to mount it there. Drag a prop to move it: it stays wherever you drop it on the floor or along a wall. Click one to select it, right-click to delete. The Inspector's Position row fine-tunes it, and Center puts it back. |
 | Start | `T` | Click a cell to put the player start there. Click it again to turn. |
 
 ### Editing and views
@@ -66,7 +66,7 @@ The full guide for engine developers is [docs/EXPORT_FORMAT.md](docs/EXPORT_FORM
 - **Moving around:** middle-drag or Space+drag to pan, mouse wheel to zoom, `Home` to fit the level, `PgUp`/`PgDn` to change level.
 - **Undo and redo:** `Ctrl+Z` / `Ctrl+Shift+Z`.
 - **Switching views:** the strip above the map switches between **2D**, **3D** and **▶ Playtest**. F6 toggles 2D/3D. F5 starts a playtest from the map's start; Shift+F5 starts one from the selected cell.
-- **In 3D:** drag to orbit, right-drag to pan, wheel to zoom, click to select. "Hide levels above" cuts the view away at the current level.
+- **In 3D:** drag to orbit, right-drag to pan, wheel to zoom, click to select. Drag a prop to move it across floors, walls and ceilings. "Hide levels above" cuts the view away at the current level.
 - **Bottom panel:** drag its top edge to resize it, or double-click the edge to toggle between small and large.
 
 ### Playtest

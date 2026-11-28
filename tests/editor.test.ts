@@ -57,10 +57,13 @@ describe("editor helpers", () => {
   it("finds props by position, including wall-mounted ones", () => {
     const props = [
       { id: "a", cell: { x: 1, y: 1, z: 0 } },
-      { id: "b", cell: { x: 1, y: 1, z: 0 }, side: "north" },
+      { id: "b", cell: { x: 1, y: 1, z: 0 }, side: "north" as const },
       { id: "c", cell: { x: 1, y: 1, z: 1 } },
+      { id: "d", cell: { x: 3, y: 1, z: 0 }, offset: { u: 0.3, v: -0.2 } },
     ];
     expect(propPoint(props[1]!)).toEqual({ x: 1.5, y: 1.18 });
+    expect(propPoint(props[3]!)).toEqual({ x: 3.8, y: 1.3 });
+    expect(propAt(props, 3.8, 1.3, 0)?.id).toBe("d");
     expect(propAt(props, 1.5, 1.5, 0)?.id).toBe("a");
     expect(propAt(props, 1.52, 1.2, 0)?.id).toBe("b");
     expect(propAt(props, 1.5, 1.5, 1)?.id).toBe("c");

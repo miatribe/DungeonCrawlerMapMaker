@@ -1,5 +1,6 @@
 /** Hit-testing for the 2D view: is the cursor on a cell, or near one of its edges? */
-import type { Facing, GridPos } from "../../core/geometry";
+import { DELTA, type Facing, type GridPos, type Side } from "../../core/geometry";
+import { mountOf, propAnchor, type SurfaceOffset } from "../../core/surface";
 
 export type Hit =
   | { kind: "cell"; pos: GridPos }
@@ -34,20 +35,21 @@ export function hitTest(wx: number, wy: number, z: number, mode: HitMode = "auto
   return { kind: "cell", pos };
 }
 
-/** Where a prop is drawn: the cell center, pushed toward the wall it's mounted on. */
-export function propPoint(p: { cell: GridPos; side?: string | undefined }): { x: number; y: number } {
-  let x = p.cell.x + 0.5, y = p.cell.y + 0.5;
-  if (p.side === "north") y -= 0.32;
-  if (p.side === "south") y += 0.32;
-  if (p.side === "west") x -= 0.32;
-  if (p.side === "east") x += 0.32;
-  return { x, y };
+type PropLike = { cell: GridPos; side?: Side | undefined; offset?: SurfaceOffset | undefined };
+
+/** Where a prop is drawn: its anchor, with wall props pulled into the cell so they stay clickable. */
+export function propPoint(p: PropLike): { x: number; y: number } {
+  const a = propAnchor(p);
+  const mount = mountOf(p.side);
+  if (mount === "floor" || mount === "up") return { x: a.x, y: a.y };
+  const d = DELTA[mount];
+  return { x: a.x - d.x * 0.18, y: a.y - d.y * 0.18 };
 }
 
 export const PROP_RADIUS = 0.16;
 
 /** The prop under the cursor on level z, if any (nearest wins). */
-export function propAt<P extends { id: string; cell: GridPos; side?: string | undefined }>(props: P[], wx: number, wy: number, z: number): P | undefined {
+export function propAt<P extends PropLike & { id: string }>(props: P[], wx: number, wy: number, z: number): P | undefined {
   let best: P | undefined;
   let bestD = PROP_RADIUS + 0.06;
   for (const p of props) {

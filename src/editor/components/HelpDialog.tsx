@@ -91,7 +91,7 @@ export function HelpDialog() {
       <ol className="small">
         <li><b>Rooms:</b> drag rooms with Room (R), then put doors and gates on cell edges with Connections (D).</li>
         <li><b>Levels:</b> every cell is one level tall. Stack cells on levels and join them with Vertical connections (U) for tall rooms, pits and ladders. Switch levels with PgUp/PgDn.</li>
-        <li><b>Props:</b> place them with Props (P), and set the start with Start (T).</li>
+        <li><b>Props:</b> place them with Props (P) and drag them anywhere on a floor or wall, in 2D or 3D. Set the start with Start (T).</li>
         <li><b>Logic:</b> select something and give it a trigger in the Inspector, then build the event in the Events tab. Arrows on the map show what each trigger affects.</li>
         <li><b>Check and export:</b> check the Problems tab, walk the map with F5, then export JSON (Ctrl+E).</li>
       </ol>

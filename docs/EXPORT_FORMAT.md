@@ -139,7 +139,18 @@ The 3D preview in the editor builds the map this way (see [`buildMesh.ts`](../sr
 "brazier": { "name": "Brazier", "states": ["unlit", "lit"], "initialState": "unlit", "preview": { "color": "#e07030", "icon": "generic" } }
 ```
 
-- `side` is the wall the prop is mounted on (`up` means the ceiling). When omitted, the prop stands on the floor at the cell center.
+- `side` is the wall the prop is mounted on (`up` means the ceiling). When omitted, the prop stands on the floor.
+- `offset` (optional) moves the prop away from the center of that surface. `u` and `v` are fractions of the surface's size, from −0.5 to 0.5, measured from its center. On the floor and ceiling, `u` is east and `v` is south. On a wall, `u` is to the right as you face the wall from inside the cell, and `v` is up from the wall's center (half a level above the floor). With no offset, the prop sits at the center.
+
+  ```
+  floor/ceiling:  x = cell.x + 0.5 + u          y = cell.y + 0.5 + v
+  north wall:     x = cell.x + 0.5 + u          y = cell.y          height = 0.5 + v   (right = east)
+  east wall:      x = cell.x + 1                y = cell.y + 0.5 + u  height = 0.5 + v (right = south)
+  south wall:     x = cell.x + 0.5 − u          y = cell.y + 1      height = 0.5 + v   (right = west)
+  west wall:      x = cell.x                    y = cell.y + 0.5 − u  height = 0.5 + v (right = north)
+  ```
+
+  `x` and `y` are grid units and `height` is a fraction of the level above the cell's floor.
 - `facing` is optional.
 - `params` follow the prop type's `params` definitions (§10). For example, the built-in `sign` has `text`.
 - `preview` is only how the editor draws the prop.

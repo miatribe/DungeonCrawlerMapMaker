@@ -4,7 +4,7 @@
  * one stroke = one undo step.
  */
 import {
-  batch, canonicalEdge, cellKey, edgeKey, edgeKeyOf, FACINGS, rectPositions, type Command, type Facing, type GridPos,
+  batch, canonicalEdge, cellKey, edgeKey, edgeKeyOf, FACINGS, offsetAt, rectPositions, type Command, type Facing, type GridPos,
   type ResolvedMap, type Side,
 } from "../core";
 import * as ops from "../core/ops";
@@ -28,7 +28,7 @@ export const TOOLS: { id: ToolId; name: string; key: string; hint: string }[] = 
   { id: "edge", name: "Connections", key: "D", hint: "Click a cell edge to place the active connection; click again to cycle its state. Right-click makes a wall. Drag along edges to place many." },
   { id: "material", name: "Material", key: "M", hint: "Click a floor or wall face to paint it. Shift paints the whole room, Alt picks a material, right-click resets." },
   { id: "vertical", name: "Vertical connections", key: "U", hint: "Click a cell to connect it down through its floor (or up through its ceiling) with the active type; click again to cycle its state. Shift uses the other direction. Right-click removes." },
-  { id: "prop", name: "Props", key: "P", hint: "Click the middle of a cell to place the active prop on the floor, or near a wall to mount it there. Drag a prop to move it, click one to select it, right-click to delete." },
+  { id: "prop", name: "Props", key: "P", hint: "Click the middle of a cell to place the active prop on the floor, or near a wall to mount it there. Drag a prop to move it anywhere on a floor or along a wall (it stays where you drop it), click one to select it, right-click to delete. In 3D, drag props with any tool." },
   { id: "start", name: "Start", key: "T", hint: "Click a cell to put the start there; click it again to turn." },
 ];
 
@@ -199,7 +199,11 @@ function finish(d: Drag, p: PointerInfo) {
       if (d.propId) {
         if (!d.moved) { s.select({ props: [d.propId] }); return; }
         if (!exists(f.pos)) { s.notify("Props must sit in a cell.", "error"); return; }
-        s.exec(ops.updateProp(d.propId, { cell: f.pos, side }));
+        const prev = s.doc.props[d.propId];
+        // the middle of a cell keeps a ceiling prop on the ceiling
+        const to = side ?? (prev?.side === "up" ? "up" : undefined);
+        const keepV = prev && prev.side === to ? (prev.offset?.v ?? 0) : 0;
+        s.exec(ops.updateProp(d.propId, { cell: f.pos, side: to, offset: offsetAt(f.pos, to, { x: p.wx, y: p.wy }, keepV) }));
         s.select({ props: [d.propId] });
         return;
       }

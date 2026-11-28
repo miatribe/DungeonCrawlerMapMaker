@@ -168,7 +168,8 @@ interface Prop {
   id: string;
   type: PropTypeId;
   cell: GridPos;
-  side?: Side;            // mounted on a wall/floor/ceiling face; omitted = cell center
+  side?: Side;            // wall or ceiling ("up") it's mounted on; omitted = the floor
+  offset?: { u: number; v: number }; // position on that surface; omitted = its center
   facing?: Facing;
   state: string;
   onUse?: EventRef;
@@ -185,6 +186,8 @@ interface PropType { // stored in map.propTypes keyed by id
 ```
 
 Built-in prop types: `lever`, `button`, `chest`, `sign`, `pressurePlate`. Props are stored in a map-level `props` list rather than inside cells. That keeps IDs global and makes it easy to move a prop.
+
+**Offset:** a prop sits at the center of its surface unless it has an `offset`. Each axis is a fraction of the surface's size measured from its center, from −0.5 to 0.5; the editor keeps props within ±0.4. On the floor and ceiling, `u` runs east and `v` runs south. On a wall, `u` runs to the right as you face the wall from inside the cell, and `v` runs up (a wall's center is half a level above the floor). New props are placed at the center; dragging one, in 2D with the Props tool or in 3D with any tool, leaves it where it's dropped. `core/surface.ts` converts between offsets and positions.
 
 ### 5.2 Triggers
 

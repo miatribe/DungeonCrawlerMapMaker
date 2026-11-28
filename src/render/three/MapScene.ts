@@ -5,9 +5,10 @@
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import type { Facing, GridPos } from "../../core/geometry";
+import type { Facing, GridPos, Side } from "../../core/geometry";
 import type { ResolvedMap } from "../../core/resolve";
-import { buildMesh, type BuildOptions as MeshBuildOptions, type HEdgePart, type MeshData, type PropPart, type VEdgePart } from "../mesh/buildMesh";
+import type { Prop } from "../../core/schema";
+import { buildMesh, propPose, type BuildOptions as MeshBuildOptions, type HEdgePart, type MeshData, type PropPart, type VEdgePart } from "../mesh/buildMesh";
 import { tinted } from "../textures";
 
 type BuildOptions = MeshBuildOptions & { textureFor?: (materialId: string) => { src: CanvasImageSource; multiply: boolean } | null };
@@ -48,6 +49,19 @@ export interface ScenePick {
   cell: GridPos;
 }
 
+/** A point on a cell's floor, ceiling or wall: `x`/`y` in grid units, `h` the height above the cell's floor as a fraction of the level. */
+export interface SurfacePick {
+  cell: GridPos;
+  side: Side;
+  pt: { x: number; y: number; h: number };
+}
+
+/** The wall a horizontal face normal (pointing into its cell) belongs to. */
+function wallOf(n: THREE.Vector3): Facing {
+  if (Math.abs(n.x) > Math.abs(n.z)) return n.x > 0 ? "west" : "east";
+  return n.z > 0 ? "north" : "south";
+}
+
 export class MapScene {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -60,6 +74,7 @@ export class MapScene {
   private materials = new Map<string, THREE.MeshLambertMaterial>();
   private noise = noiseTexture();
   private animated = new Map<string, Animated>();
+  private propStates: Record<string, string> = {};
   private map: ResolvedMap | null = null;
   private mesh: MeshData | null = null;
   private raf = 0;
@@ -194,6 +209,7 @@ export class MapScene {
       const st = edgeStates[e.key] ?? e.state;
       a.set(st, !!map.connectionTypes[e.type]?.states[st]?.passable, snap);
     }
+    this.propStates = propStates;
     for (const p of map.props) {
       const a = this.animated.get(`prop:${p.id}`);
       if (a) a.set(propStates[p.id] ?? p.state, false, snap);
@@ -326,6 +342,7 @@ export class MapScene {
     const base = this.material(`__prop_${p.type}`, p.color);
     const dark = this.material("__prop_dark", "#3a3f45");
     const g = new THREE.Group();
+    g.userData.propId = p.id;
     g.position.set(...p.pos);
     // face into the room from a wall
     const wallYaw: Record<string, number> = { north: 0, south: Math.PI, east: -Math.PI / 2, west: Math.PI / 2 };
@@ -488,14 +505,60 @@ export class MapScene {
     this.dirty = true;
   }
 
-  /** The cell under a screen point (orbit view). */
-  pick(clientX: number, clientY: number): ScenePick | null {
-    if (!this.map || !this.mesh) return null;
+  private ray(clientX: number, clientY: number): THREE.Raycaster {
     const r = this.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     const ray = new THREE.Raycaster();
     ray.setFromCamera(ndc, this.camera);
-    const hit = ray.intersectObjects([this.staticGroup, this.dynamicGroup], true)[0];
+    return ray;
+  }
+
+  /** The prop under a screen point, if nothing nearer hides it. */
+  pickProp(clientX: number, clientY: number): string | null {
+    const hit = this.ray(clientX, clientY).intersectObjects([this.staticGroup, this.dynamicGroup], true)[0];
+    for (let o: THREE.Object3D | null = hit?.object ?? null; o; o = o.parent) {
+      if (typeof o.userData.propId === "string") return o.userData.propId;
+    }
+    return null;
+  }
+
+  /** The floor, ceiling or wall point under a screen point (static geometry only). */
+  pickSurface(clientX: number, clientY: number): SurfacePick | null {
+    if (!this.map || !this.mesh) return null;
+    const hit = this.ray(clientX, clientY).intersectObject(this.staticGroup, true)[0];
+    if (!hit || !hit.face) return null;
+    const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+    // faces point into their cell, so step along the normal to land inside it
+    const inside = hit.point.clone().addScaledVector(n, 0.02);
+    const cell = { x: Math.floor(inside.x), y: Math.floor(inside.z), z: Math.floor(inside.y / this.mesh.unitY) };
+    if (!this.map.cellAt(cell)) return null;
+    const side: Side = n.y > 0.5 ? "down" : n.y < -0.5 ? "up" : wallOf(n);
+    return { cell, side, pt: { x: hit.point.x, y: hit.point.z, h: hit.point.y / this.mesh.unitY - cell.z } };
+  }
+
+  /** Show a prop somewhere else without rebuilding the map (while it's being dragged). */
+  moveProp(p: Prop): void {
+    if (!this.map || !this.mesh) return;
+    const key = `prop:${p.id}`;
+    const old = this.animated.get(key);
+    if (old) this.dynamicGroup.remove(old.obj);
+    const pt = this.map.propTypes[p.type];
+    const a = this.buildProp({ id: p.id, type: p.type, icon: pt?.preview?.icon ?? "generic", color: pt?.preview?.color ?? "#e0a050", ...propPose(p, this.mesh.unitY) });
+    a.set(this.propStates[p.id] ?? p.state, false, true);
+    this.dynamicGroup.add(a.obj);
+    this.animated.set(key, a);
+    this.dirty = true;
+  }
+
+  /** Turn orbiting on or off (off while dragging a prop). */
+  setOrbitEnabled(on: boolean): void {
+    if (this.controls) this.controls.enabled = on;
+  }
+
+  /** The cell under a screen point (orbit view). */
+  pick(clientX: number, clientY: number): ScenePick | null {
+    if (!this.map || !this.mesh) return null;
+    const hit = this.ray(clientX, clientY).intersectObjects([this.staticGroup, this.dynamicGroup], true)[0];
     if (!hit || !hit.face) return null;
     const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
     // step slightly into the face's cell (walls face inward, floors up)

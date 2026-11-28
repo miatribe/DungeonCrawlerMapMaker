@@ -7,6 +7,8 @@
 import { DELTA, OPPOSITE, type Facing, type GridPos, type Side } from "../../core/geometry";
 import type { ResolvedCell, ResolvedEdge, ResolvedMap } from "../../core/resolve";
 import { ladderSide } from "../../core/logic/runtime";
+import type { Prop } from "../../core/schema";
+import { mountOf, propAnchor } from "../../core/surface";
 
 export type Vec3 = [number, number, number];
 
@@ -174,19 +176,22 @@ export function buildMesh(map: ResolvedMap, opts: BuildOptions = {}): MeshData {
     const c = map.cellAt(p.cell);
     if (!c || !included.has(c.key)) continue;
     const pt = map.propTypes[p.type];
-    const mount: PropPart["mount"] = p.side && p.side !== "down" ? p.side : "floor";
-    let px = p.cell.x + 0.5, pz = p.cell.y + 0.5;
-    let py = Y(c.pos.z);
-    if (mount !== "floor" && mount !== "up") {
-      const d = DELTA[mount];
-      px += d.x * 0.46; pz += d.y * 0.46;
-      py = Y(c.pos.z + 0.45);
-    }
-    if (mount === "up") py = Y(c.pos.z + 1);
-    props.push({ id: p.id, type: p.type, icon: pt?.preview?.icon ?? "generic", color: pt?.preview?.color ?? "#e0a050", pos: [px, py, pz], mount });
+    props.push({ id: p.id, type: p.type, icon: pt?.preview?.icon ?? "generic", color: pt?.preview?.color ?? "#e0a050", ...propPose(p, unitY) });
   }
 
   return { groups, edges, props, unitY };
+}
+
+/** World position and mount of a prop. Wall props stand just off the wall, into the room. */
+export function propPose(p: Pick<Prop, "cell" | "side" | "offset">, unitY: number): Pick<PropPart, "pos" | "mount"> {
+  const mount = mountOf(p.side);
+  const a = propAnchor(p);
+  let x = a.x, z = a.y;
+  if (mount !== "floor" && mount !== "up") {
+    const d = DELTA[mount];
+    x -= d.x * 0.04; z -= d.y * 0.04;
+  }
+  return { pos: [x, (p.cell.z + a.h) * unitY, z], mount };
 }
 
 function otherEnd(e: ResolvedEdge, pos: GridPos): GridPos {

@@ -205,6 +205,8 @@ export const PropSchema = z.object({
   type: Id,
   cell: GridPosSchema,
   side: SideSchema.optional(),
+  /** Position on the surface, as a fraction of its size from its center (see core/surface.ts). Missing = center. */
+  offset: z.object({ u: z.number().min(-0.5).max(0.5), v: z.number().min(-0.5).max(0.5) }).optional(),
   facing: FacingSchema.optional(),
   state: z.string(),
   onUse: EventRefSchema.optional(),
