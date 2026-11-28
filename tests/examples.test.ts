@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolve, Runtime, validate, type MapDoc } from "../src/core";
-import { doors, geometry, traps } from "./fixtures/examples";
+import { basics, traps } from "./fixtures/examples";
 import { keep } from "./fixtures/maps";
 import { thinWalls } from "./thinWalls";
 
@@ -18,23 +18,32 @@ function play(doc: MapDoc) {
   return { rt, flush, last, at, walk };
 }
 
-describe.each([["doors", doors], ["traps", traps], ["geometry", geometry]] as const)("%s example", (_, build) => {
+describe.each([["basics", basics], ["traps", traps]] as const)("%s example", (_, build) => {
   it("validates with no problems at all", () => {
     expect(validate(build())).toEqual([]);
   });
 });
 
-describe.each([["doors", doors], ["traps", traps], ["geometry", geometry], ["keep", keep]] as const)("%s example", (name, build) => {
+describe.each([["basics", basics], ["traps", traps], ["keep", keep]] as const)("%s example", (name, build) => {
   it("has no thin walls or floors: rooms meet only through openings, doorways and vertical connections", () => {
     // the Keep's secret wall stands in a doorway, like a door
     expect(thinWalls(build(), ["opening", "door", "gate", ...(name === "keep" ? ["wall"] : [])])).toEqual([]);
   });
 });
 
-describe("Doors and Levers", () => {
+describe("Doors, Levers and Levels", () => {
+  it("uses every vertical connection, with every cell one level tall", () => {
+    const doc = basics();
+    const r = resolve(doc);
+    const kinds = new Set(r.edges.map((e) => doc.connectionTypes[e.type]!.kind));
+    for (const k of ["opening", "hatch", "ladder", "pit", "grate"]) expect(kinds.has(k as never), k).toBe(true);
+    expect(r.edges.filter((e) => e.type === "open").length).toBeGreaterThan(9); // the tall hall plus the shaft
+    expect(r.levels.map((l) => l.z)).toEqual([0, 1]);
+  });
+
   it("can be played from start to finish", () => {
-    const { rt, last, at, walk } = play(doors());
-    expect(last()).toMatch(/Four rooms/);
+    const { rt, last, at, walk } = play(basics());
+    expect(last()).toMatch(/Doors, levers and levels/);
 
     // a plain door
     walk(1);
@@ -77,9 +86,59 @@ describe("Doors and Levers", () => {
     rt.use();
     expect(rt.state.edges["11,1,0:east"]).toBe("open");
 
-    // the treasure
+    // past the vault: the levels
+    // the tall hall, the ladder up to the balcony, and a drop back to the hall floor
     rt.turn("right"); walk(1); rt.turn("right"); walk(1); rt.turn("left"); walk(3);
     expect(at()).toEqual(P(14, 1));
+    expect(last()).toMatch(/tunnel leads on east/);
+    walk(3);
+    expect(at()).toEqual(P(17, 1));
+    expect(last()).toMatch(/two levels tall/);
+    rt.turn("right"); walk(1); rt.turn("left"); walk(2); rt.turn("right"); walk(1);
+    expect(at()).toEqual(P(19, 3));
+    rt.use();
+    expect(at()).toEqual(P(19, 3, 1));
+    rt.turn("right"); walk(1); rt.turn("right");
+    expect(rt.move("forward")).toEqual({ ok: true, fell: 1 });
+    expect(at()).toEqual(P(18, 2));
+
+    // the corridor and its ladder up to the upper room
+    rt.turn("right"); walk(1); rt.turn("left"); walk(1); rt.turn("right"); walk(2);
+    expect(at()).toEqual(P(21, 1));
+    expect(rt.move("forward")).toEqual({ ok: true, climbed: "up" });
+    expect(at()).toEqual(P(21, 1, 1));
+    walk(2);
+    expect(at()).toEqual(P(23, 1, 1));
+
+    // grate holds, trapdoor opens with the lever
+    rt.turn("right"); walk(1);
+    expect(at()).toEqual(P(23, 2, 1));
+    expect(last()).toMatch(/grate/);
+    rt.move("back"); rt.turn("left"); walk(2); rt.turn("left"); rt.use();
+    expect(rt.state.edges["25,2,0:up"]).toBe("open");
+    rt.turn("right"); rt.turn("right");
+    expect(rt.move("forward")).toEqual({ ok: true, fell: 1 });
+    expect(at()).toEqual(P(25, 2));
+
+    // ladder up, open shaft down
+    rt.turn("left"); walk(1); rt.turn("left"); walk(1);
+    expect(at()).toEqual(P(26, 1));
+    rt.use();
+    expect(at()).toEqual(P(26, 1, 1));
+    rt.turn("left"); walk(2); rt.turn("left");
+    expect(rt.move("forward")).toEqual({ ok: true, fell: 1 });
+    expect(at()).toEqual(P(24, 2));
+
+    // ladder up again, pit down
+    rt.turn("left"); walk(2); rt.turn("left"); walk(1); rt.use();
+    expect(at()).toEqual(P(26, 1, 1));
+    rt.turn("right"); rt.turn("right");
+    expect(rt.move("forward")).toEqual({ ok: true, fell: 1 });
+    expect(at()).toEqual(P(26, 2));
+
+    // the treasure in the room below
+    walk(2); rt.turn("right"); walk(3);
+    expect(at()).toEqual(P(23, 4));
     rt.use();
     expect(rt.state.flags.treasure).toBe(true);
     expect(last()).toMatch(/You win/);
@@ -150,63 +209,3 @@ describe("Trap Gauntlet", () => {
   });
 });
 
-describe("Geometry Tour", () => {
-  it("uses every vertical connection, with every cell one level tall", () => {
-    const doc = geometry();
-    const r = resolve(doc);
-    const kinds = new Set(r.edges.map((e) => doc.connectionTypes[e.type]!.kind));
-    for (const k of ["opening", "hatch", "ladder", "pit", "grate"]) expect(kinds.has(k as never), k).toBe(true);
-    expect(r.edges.filter((e) => e.type === "open").length).toBeGreaterThan(9); // the tall hall plus the shaft
-    expect(r.levels.map((l) => l.z)).toEqual([0, 1]);
-  });
-
-  it("can be walked from start to finish", () => {
-    const { rt, last, at, walk } = play(geometry());
-
-    // the tall hall, the ladder up to the balcony, and a drop back to the hall floor
-    walk(3);
-    expect(at()).toEqual(P(4, 1));
-    expect(last()).toMatch(/two levels tall/);
-    rt.turn("right"); walk(1); rt.turn("left"); walk(2); rt.turn("right"); walk(1);
-    expect(at()).toEqual(P(6, 3));
-    rt.use();
-    expect(at()).toEqual(P(6, 3, 1));
-    rt.turn("right"); walk(1); rt.turn("right");
-    expect(rt.move("forward")).toEqual({ ok: true, fell: 1 });
-    expect(at()).toEqual(P(5, 2));
-
-    // the corridor and its ladder up to the upper room
-    rt.turn("right"); walk(1); rt.turn("left"); walk(1); rt.turn("right"); walk(2);
-    expect(at()).toEqual(P(8, 1));
-    expect(rt.move("forward")).toEqual({ ok: true, climbed: "up" });
-    expect(at()).toEqual(P(8, 1, 1));
-    walk(2);
-    expect(at()).toEqual(P(10, 1, 1));
-
-    // grate holds, trapdoor opens with the lever
-    rt.turn("right"); walk(1);
-    expect(at()).toEqual(P(10, 2, 1));
-    expect(last()).toMatch(/grate/);
-    rt.move("back"); rt.turn("left"); walk(2); rt.turn("left"); rt.use();
-    expect(rt.state.edges["12,2,0:up"]).toBe("open");
-    rt.turn("right"); rt.turn("right");
-    expect(rt.move("forward")).toEqual({ ok: true, fell: 1 });
-    expect(at()).toEqual(P(12, 2));
-
-    // ladder up, open shaft down
-    rt.turn("left"); walk(1); rt.turn("left"); walk(1);
-    expect(at()).toEqual(P(13, 1));
-    rt.use();
-    expect(at()).toEqual(P(13, 1, 1));
-    rt.turn("left"); walk(2); rt.turn("left");
-    expect(rt.move("forward")).toEqual({ ok: true, fell: 1 });
-    expect(at()).toEqual(P(11, 2));
-
-    // ladder up again, pit down
-    rt.turn("left"); walk(2); rt.turn("left"); walk(1); rt.use();
-    expect(at()).toEqual(P(13, 1, 1));
-    rt.turn("right"); rt.turn("right");
-    expect(rt.move("forward")).toEqual({ ok: true, fell: 1 });
-    expect(at()).toEqual(P(13, 2));
-  });
-});

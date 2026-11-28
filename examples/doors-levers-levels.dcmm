@@ -6,8 +6,8 @@
     "version": "0.1.0"
   },
   "map": {
-    "id": "geometry-tour",
-    "name": "Geometry Tour",
+    "id": "doors-levers-levels",
+    "name": "Doors, Levers and Levels",
     "cellSize": 1,
     "levelHeight": 1,
     "start": {
@@ -22,6 +22,14 @@
       "wall": "stone",
       "floor": "flagstone",
       "ceiling": "ceiling"
+    },
+    "onLoad": {
+      "actions": [
+        {
+          "type": "showMessage",
+          "text": "Doors, levers and levels. Walk up to a door and press Space to use it."
+        }
+      ]
     },
     "levels": [
       {
@@ -78,17 +86,95 @@
           "x": 4,
           "y": 0,
           "z": 0
-        },
-        "surfaces": {
-          "north": "brick",
-          "east": "brick",
-          "south": "brick",
-          "west": "brick"
         }
       },
       {
         "pos": {
           "x": 5,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 6,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 8,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 9,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 10,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 11,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 13,
+          "y": 0,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "vault",
+          "east": "vault",
+          "south": "vault",
+          "west": "vault",
+          "down": "iron"
+        }
+      },
+      {
+        "pos": {
+          "x": 14,
+          "y": 0,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "vault",
+          "east": "vault",
+          "south": "vault",
+          "west": "vault",
+          "down": "iron"
+        }
+      },
+      {
+        "pos": {
+          "x": 15,
+          "y": 0,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "vault",
+          "east": "vault",
+          "south": "vault",
+          "west": "vault",
+          "down": "iron"
+        }
+      },
+      {
+        "pos": {
+          "x": 17,
           "y": 0,
           "z": 0
         },
@@ -101,7 +187,20 @@
       },
       {
         "pos": {
-          "x": 6,
+          "x": 18,
+          "y": 0,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "brick",
+          "east": "brick",
+          "south": "brick",
+          "west": "brick"
+        }
+      },
+      {
+        "pos": {
+          "x": 19,
           "y": 0,
           "z": 0
         },
@@ -136,15 +235,6 @@
           "east": "brick",
           "south": "brick",
           "west": "brick"
-        },
-        "onEnter": {
-          "once": true,
-          "actions": [
-            {
-              "type": "showMessage",
-              "text": "Geometry Tour. Every cell is one level tall; taller spaces are cells stacked on levels."
-            }
-          ]
         }
       },
       {
@@ -167,6 +257,157 @@
           "z": 0
         },
         "surfaces": {
+          "north": "brick",
+          "east": "brick",
+          "south": "brick",
+          "west": "brick"
+        }
+      },
+      {
+        "pos": {
+          "x": 4,
+          "y": 1,
+          "z": 0
+        },
+        "onEnter": {
+          "once": true,
+          "actions": [
+            {
+              "type": "showMessage",
+              "text": "This door is locked and has no keyhole. A lever must work it."
+            }
+          ]
+        }
+      },
+      {
+        "pos": {
+          "x": 5,
+          "y": 1,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 6,
+          "y": 1,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 7,
+          "y": 1,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 8,
+          "y": 1,
+          "z": 0
+        },
+        "onEnter": {
+          "once": true,
+          "actions": [
+            {
+              "type": "showMessage",
+              "text": "A heavy vault door, and three levers on the walls. Pull them all up."
+            }
+          ]
+        }
+      },
+      {
+        "pos": {
+          "x": 9,
+          "y": 1,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 10,
+          "y": 1,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 11,
+          "y": 1,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 12,
+          "y": 1,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "vault",
+          "east": "vault",
+          "south": "vault",
+          "west": "vault"
+        }
+      },
+      {
+        "pos": {
+          "x": 13,
+          "y": 1,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "vault",
+          "east": "vault",
+          "south": "vault",
+          "west": "vault",
+          "down": "iron"
+        },
+        "onEnter": {
+          "once": true,
+          "actions": [
+            {
+              "type": "showMessage",
+              "text": "The vault is empty, but a tunnel leads on east. From here on, every cell is one level tall: taller spaces are cells stacked on levels."
+            }
+          ]
+        }
+      },
+      {
+        "pos": {
+          "x": 14,
+          "y": 1,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "vault",
+          "east": "vault",
+          "south": "vault",
+          "west": "vault",
+          "down": "iron"
+        }
+      },
+      {
+        "pos": {
+          "x": 15,
+          "y": 1,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "vault",
+          "east": "vault",
+          "south": "vault",
+          "west": "vault",
+          "down": "iron"
+        }
+      },
+      {
+        "pos": {
+          "x": 16,
+          "y": 1,
+          "z": 0
+        },
+        "surfaces": {
           "north": "dirt",
           "east": "dirt",
           "south": "dirt",
@@ -175,7 +416,7 @@
       },
       {
         "pos": {
-          "x": 4,
+          "x": 17,
           "y": 1,
           "z": 0
         },
@@ -197,7 +438,7 @@
       },
       {
         "pos": {
-          "x": 5,
+          "x": 18,
           "y": 1,
           "z": 0
         },
@@ -210,7 +451,7 @@
       },
       {
         "pos": {
-          "x": 6,
+          "x": 19,
           "y": 1,
           "z": 0
         },
@@ -223,7 +464,7 @@
       },
       {
         "pos": {
-          "x": 7,
+          "x": 20,
           "y": 1,
           "z": 0
         },
@@ -236,7 +477,7 @@
       },
       {
         "pos": {
-          "x": 8,
+          "x": 21,
           "y": 1,
           "z": 0
         },
@@ -258,7 +499,7 @@
       },
       {
         "pos": {
-          "x": 13,
+          "x": 26,
           "y": 1,
           "z": 0
         },
@@ -314,12 +555,6 @@
           "x": 4,
           "y": 2,
           "z": 0
-        },
-        "surfaces": {
-          "north": "brick",
-          "east": "brick",
-          "south": "brick",
-          "west": "brick"
         }
       },
       {
@@ -327,12 +562,6 @@
           "x": 5,
           "y": 2,
           "z": 0
-        },
-        "surfaces": {
-          "north": "brick",
-          "east": "brick",
-          "south": "brick",
-          "west": "brick"
         }
       },
       {
@@ -340,280 +569,401 @@
           "x": 6,
           "y": 2,
           "z": 0
-        },
-        "surfaces": {
-          "north": "brick",
-          "east": "brick",
-          "south": "brick",
-          "west": "brick"
-        }
-      },
-      {
-        "pos": {
-          "x": 10,
-          "y": 2,
-          "z": 0
-        },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss"
-        },
-        "onEnter": "lowerRoom"
-      },
-      {
-        "pos": {
-          "x": 11,
-          "y": 2,
-          "z": 0
-        },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss"
-        },
-        "onEnter": "lowerRoom"
-      },
-      {
-        "pos": {
-          "x": 12,
-          "y": 2,
-          "z": 0
-        },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss"
-        },
-        "onEnter": "lowerRoom"
-      },
-      {
-        "pos": {
-          "x": 13,
-          "y": 2,
-          "z": 0
-        },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss"
-        },
-        "onEnter": "lowerRoom"
-      },
-      {
-        "pos": {
-          "x": 6,
-          "y": 3,
-          "z": 0
-        }
-      },
-      {
-        "pos": {
-          "x": 10,
-          "y": 3,
-          "z": 0
-        },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss"
-        },
-        "onEnter": "lowerRoom"
-      },
-      {
-        "pos": {
-          "x": 11,
-          "y": 3,
-          "z": 0
-        },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss"
-        },
-        "onEnter": "lowerRoom"
-      },
-      {
-        "pos": {
-          "x": 12,
-          "y": 3,
-          "z": 0
-        },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss"
-        },
-        "onEnter": "lowerRoom"
-      },
-      {
-        "pos": {
-          "x": 13,
-          "y": 3,
-          "z": 0
-        },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss"
-        },
-        "onEnter": "lowerRoom"
-      },
-      {
-        "pos": {
-          "x": 10,
-          "y": 4,
-          "z": 0
-        },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss"
-        },
-        "onEnter": "lowerRoom"
-      },
-      {
-        "pos": {
-          "x": 11,
-          "y": 4,
-          "z": 0
-        },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss"
-        },
-        "onEnter": "lowerRoom"
-      },
-      {
-        "pos": {
-          "x": 12,
-          "y": 4,
-          "z": 0
-        },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss"
-        },
-        "onEnter": "lowerRoom"
-      },
-      {
-        "pos": {
-          "x": 13,
-          "y": 4,
-          "z": 0
-        },
-        "surfaces": {
-          "north": "moss",
-          "east": "moss",
-          "south": "moss",
-          "west": "moss"
-        },
-        "onEnter": "lowerRoom"
-      },
-      {
-        "pos": {
-          "x": 4,
-          "y": 0,
-          "z": 1
-        },
-        "surfaces": {
-          "north": "brick",
-          "east": "brick",
-          "south": "brick",
-          "west": "brick"
-        }
-      },
-      {
-        "pos": {
-          "x": 5,
-          "y": 0,
-          "z": 1
-        },
-        "surfaces": {
-          "north": "brick",
-          "east": "brick",
-          "south": "brick",
-          "west": "brick"
-        }
-      },
-      {
-        "pos": {
-          "x": 6,
-          "y": 0,
-          "z": 1
-        },
-        "surfaces": {
-          "north": "brick",
-          "east": "brick",
-          "south": "brick",
-          "west": "brick"
-        }
-      },
-      {
-        "pos": {
-          "x": 4,
-          "y": 1,
-          "z": 1
-        },
-        "surfaces": {
-          "north": "brick",
-          "east": "brick",
-          "south": "brick",
-          "west": "brick"
-        }
-      },
-      {
-        "pos": {
-          "x": 5,
-          "y": 1,
-          "z": 1
-        },
-        "surfaces": {
-          "north": "brick",
-          "east": "brick",
-          "south": "brick",
-          "west": "brick"
-        }
-      },
-      {
-        "pos": {
-          "x": 6,
-          "y": 1,
-          "z": 1
-        },
-        "surfaces": {
-          "north": "brick",
-          "east": "brick",
-          "south": "brick",
-          "west": "brick"
         }
       },
       {
         "pos": {
           "x": 8,
-          "y": 1,
-          "z": 1
-        },
-        "surfaces": {
-          "down": "wood"
+          "y": 2,
+          "z": 0
         }
       },
       {
         "pos": {
           "x": 9,
+          "y": 2,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 10,
+          "y": 2,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 11,
+          "y": 2,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 13,
+          "y": 2,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "vault",
+          "east": "vault",
+          "south": "vault",
+          "west": "vault",
+          "down": "iron"
+        }
+      },
+      {
+        "pos": {
+          "x": 14,
+          "y": 2,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "vault",
+          "east": "vault",
+          "south": "vault",
+          "west": "vault",
+          "down": "iron"
+        }
+      },
+      {
+        "pos": {
+          "x": 15,
+          "y": 2,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "vault",
+          "east": "vault",
+          "south": "vault",
+          "west": "vault",
+          "down": "iron"
+        }
+      },
+      {
+        "pos": {
+          "x": 17,
+          "y": 2,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "brick",
+          "east": "brick",
+          "south": "brick",
+          "west": "brick"
+        }
+      },
+      {
+        "pos": {
+          "x": 18,
+          "y": 2,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "brick",
+          "east": "brick",
+          "south": "brick",
+          "west": "brick"
+        }
+      },
+      {
+        "pos": {
+          "x": 19,
+          "y": 2,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "brick",
+          "east": "brick",
+          "south": "brick",
+          "west": "brick"
+        }
+      },
+      {
+        "pos": {
+          "x": 23,
+          "y": 2,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "moss",
+          "east": "moss",
+          "south": "moss",
+          "west": "moss"
+        },
+        "onEnter": "lowerRoom"
+      },
+      {
+        "pos": {
+          "x": 24,
+          "y": 2,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "moss",
+          "east": "moss",
+          "south": "moss",
+          "west": "moss"
+        },
+        "onEnter": "lowerRoom"
+      },
+      {
+        "pos": {
+          "x": 25,
+          "y": 2,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "moss",
+          "east": "moss",
+          "south": "moss",
+          "west": "moss"
+        },
+        "onEnter": "lowerRoom"
+      },
+      {
+        "pos": {
+          "x": 26,
+          "y": 2,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "moss",
+          "east": "moss",
+          "south": "moss",
+          "west": "moss"
+        },
+        "onEnter": "lowerRoom"
+      },
+      {
+        "pos": {
+          "x": 8,
+          "y": 3,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 9,
+          "y": 3,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 10,
+          "y": 3,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 11,
+          "y": 3,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 19,
+          "y": 3,
+          "z": 0
+        }
+      },
+      {
+        "pos": {
+          "x": 23,
+          "y": 3,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "moss",
+          "east": "moss",
+          "south": "moss",
+          "west": "moss"
+        },
+        "onEnter": "lowerRoom"
+      },
+      {
+        "pos": {
+          "x": 24,
+          "y": 3,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "moss",
+          "east": "moss",
+          "south": "moss",
+          "west": "moss"
+        },
+        "onEnter": "lowerRoom"
+      },
+      {
+        "pos": {
+          "x": 25,
+          "y": 3,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "moss",
+          "east": "moss",
+          "south": "moss",
+          "west": "moss"
+        },
+        "onEnter": "lowerRoom"
+      },
+      {
+        "pos": {
+          "x": 26,
+          "y": 3,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "moss",
+          "east": "moss",
+          "south": "moss",
+          "west": "moss"
+        },
+        "onEnter": "lowerRoom"
+      },
+      {
+        "pos": {
+          "x": 23,
+          "y": 4,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "moss",
+          "east": "moss",
+          "south": "moss",
+          "west": "moss"
+        },
+        "onEnter": "lowerRoom"
+      },
+      {
+        "pos": {
+          "x": 24,
+          "y": 4,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "moss",
+          "east": "moss",
+          "south": "moss",
+          "west": "moss"
+        },
+        "onEnter": "lowerRoom"
+      },
+      {
+        "pos": {
+          "x": 25,
+          "y": 4,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "moss",
+          "east": "moss",
+          "south": "moss",
+          "west": "moss"
+        },
+        "onEnter": "lowerRoom"
+      },
+      {
+        "pos": {
+          "x": 26,
+          "y": 4,
+          "z": 0
+        },
+        "surfaces": {
+          "north": "moss",
+          "east": "moss",
+          "south": "moss",
+          "west": "moss"
+        },
+        "onEnter": "lowerRoom"
+      },
+      {
+        "pos": {
+          "x": 17,
+          "y": 0,
+          "z": 1
+        },
+        "surfaces": {
+          "north": "brick",
+          "east": "brick",
+          "south": "brick",
+          "west": "brick"
+        }
+      },
+      {
+        "pos": {
+          "x": 18,
+          "y": 0,
+          "z": 1
+        },
+        "surfaces": {
+          "north": "brick",
+          "east": "brick",
+          "south": "brick",
+          "west": "brick"
+        }
+      },
+      {
+        "pos": {
+          "x": 19,
+          "y": 0,
+          "z": 1
+        },
+        "surfaces": {
+          "north": "brick",
+          "east": "brick",
+          "south": "brick",
+          "west": "brick"
+        }
+      },
+      {
+        "pos": {
+          "x": 17,
+          "y": 1,
+          "z": 1
+        },
+        "surfaces": {
+          "north": "brick",
+          "east": "brick",
+          "south": "brick",
+          "west": "brick"
+        }
+      },
+      {
+        "pos": {
+          "x": 18,
+          "y": 1,
+          "z": 1
+        },
+        "surfaces": {
+          "north": "brick",
+          "east": "brick",
+          "south": "brick",
+          "west": "brick"
+        }
+      },
+      {
+        "pos": {
+          "x": 19,
+          "y": 1,
+          "z": 1
+        },
+        "surfaces": {
+          "north": "brick",
+          "east": "brick",
+          "south": "brick",
+          "west": "brick"
+        }
+      },
+      {
+        "pos": {
+          "x": 21,
           "y": 1,
           "z": 1
         },
@@ -623,7 +973,17 @@
       },
       {
         "pos": {
-          "x": 10,
+          "x": 22,
+          "y": 1,
+          "z": 1
+        },
+        "surfaces": {
+          "down": "wood"
+        }
+      },
+      {
+        "pos": {
+          "x": 23,
           "y": 1,
           "z": 1
         },
@@ -642,7 +1002,7 @@
       },
       {
         "pos": {
-          "x": 11,
+          "x": 24,
           "y": 1,
           "z": 1
         },
@@ -652,7 +1012,7 @@
       },
       {
         "pos": {
-          "x": 12,
+          "x": 25,
           "y": 1,
           "z": 1
         },
@@ -662,7 +1022,7 @@
       },
       {
         "pos": {
-          "x": 13,
+          "x": 26,
           "y": 1,
           "z": 1
         },
@@ -672,7 +1032,7 @@
       },
       {
         "pos": {
-          "x": 4,
+          "x": 17,
           "y": 2,
           "z": 1
         },
@@ -685,7 +1045,7 @@
       },
       {
         "pos": {
-          "x": 5,
+          "x": 18,
           "y": 2,
           "z": 1
         },
@@ -698,7 +1058,7 @@
       },
       {
         "pos": {
-          "x": 6,
+          "x": 19,
           "y": 2,
           "z": 1
         },
@@ -711,7 +1071,7 @@
       },
       {
         "pos": {
-          "x": 10,
+          "x": 23,
           "y": 2,
           "z": 1
         },
@@ -730,7 +1090,7 @@
       },
       {
         "pos": {
-          "x": 11,
+          "x": 24,
           "y": 2,
           "z": 1
         },
@@ -740,7 +1100,7 @@
       },
       {
         "pos": {
-          "x": 12,
+          "x": 25,
           "y": 2,
           "z": 1
         },
@@ -750,7 +1110,7 @@
       },
       {
         "pos": {
-          "x": 13,
+          "x": 26,
           "y": 2,
           "z": 1
         },
@@ -760,7 +1120,7 @@
       },
       {
         "pos": {
-          "x": 4,
+          "x": 17,
           "y": 3,
           "z": 1
         },
@@ -770,7 +1130,7 @@
       },
       {
         "pos": {
-          "x": 5,
+          "x": 18,
           "y": 3,
           "z": 1
         },
@@ -780,7 +1140,7 @@
       },
       {
         "pos": {
-          "x": 6,
+          "x": 19,
           "y": 3,
           "z": 1
         },
@@ -871,16 +1231,6 @@
       },
       {
         "from": {
-          "x": 4,
-          "y": 0,
-          "z": 0
-        },
-        "dir": "up",
-        "type": "open",
-        "state": "open"
-      },
-      {
-        "from": {
           "x": 5,
           "y": 0,
           "z": 0
@@ -901,16 +1251,6 @@
       },
       {
         "from": {
-          "x": 5,
-          "y": 0,
-          "z": 0
-        },
-        "dir": "up",
-        "type": "open",
-        "state": "open"
-      },
-      {
-        "from": {
           "x": 6,
           "y": 0,
           "z": 0
@@ -921,7 +1261,197 @@
       },
       {
         "from": {
-          "x": 6,
+          "x": 8,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 8,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 9,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 9,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 10,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 10,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 11,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 13,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 13,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 14,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 14,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 15,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 17,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 17,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 17,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "up",
+        "type": "open",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 18,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 18,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 18,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "up",
+        "type": "open",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 19,
+          "y": 0,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 19,
           "y": 0,
           "z": 0
         },
@@ -970,14 +1500,15 @@
         "state": "open"
       },
       {
+        "id": "plain_door",
         "from": {
           "x": 2,
           "y": 1,
           "z": 0
         },
         "dir": "east",
-        "type": "opening",
-        "state": "open"
+        "type": "door",
+        "state": "closed"
       },
       {
         "from": {
@@ -1021,16 +1552,6 @@
       },
       {
         "from": {
-          "x": 4,
-          "y": 1,
-          "z": 0
-        },
-        "dir": "up",
-        "type": "open",
-        "state": "open"
-      },
-      {
-        "from": {
           "x": 5,
           "y": 1,
           "z": 0
@@ -1050,24 +1571,16 @@
         "state": "open"
       },
       {
-        "from": {
-          "x": 5,
-          "y": 1,
-          "z": 0
-        },
-        "dir": "up",
-        "type": "open",
-        "state": "open"
-      },
-      {
+        "id": "lever_door",
         "from": {
           "x": 6,
           "y": 1,
           "z": 0
         },
         "dir": "east",
-        "type": "opening",
-        "state": "open"
+        "type": "door",
+        "state": "locked",
+        "onBump": "bumpLeverDoor"
       },
       {
         "from": {
@@ -1077,16 +1590,6 @@
         },
         "dir": "south",
         "type": "opening",
-        "state": "open"
-      },
-      {
-        "from": {
-          "x": 6,
-          "y": 1,
-          "z": 0
-        },
-        "dir": "up",
-        "type": "open",
         "state": "open"
       },
       {
@@ -1105,8 +1608,100 @@
           "y": 1,
           "z": 0
         },
-        "dir": "up",
-        "type": "ladder",
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 8,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 9,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 9,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 10,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 10,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "id": "vault_door",
+        "from": {
+          "x": 11,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "door",
+        "state": "locked",
+        "onBump": "bumpVault"
+      },
+      {
+        "from": {
+          "x": 11,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 12,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 13,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
         "state": "open"
       },
       {
@@ -1121,7 +1716,177 @@
       },
       {
         "from": {
-          "x": 13,
+          "x": 14,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 14,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 15,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 15,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 16,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 17,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 17,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 17,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "up",
+        "type": "open",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 18,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 18,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 18,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "up",
+        "type": "open",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 19,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 19,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 19,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "up",
+        "type": "open",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 20,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 21,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "up",
+        "type": "ladder",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 26,
+          "y": 1,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 26,
           "y": 1,
           "z": 0
         },
@@ -1161,16 +1926,6 @@
       },
       {
         "from": {
-          "x": 4,
-          "y": 2,
-          "z": 0
-        },
-        "dir": "up",
-        "type": "open",
-        "state": "open"
-      },
-      {
-        "from": {
           "x": 5,
           "y": 2,
           "z": 0
@@ -1181,17 +1936,17 @@
       },
       {
         "from": {
-          "x": 5,
+          "x": 8,
           "y": 2,
           "z": 0
         },
-        "dir": "up",
-        "type": "open",
+        "dir": "east",
+        "type": "opening",
         "state": "open"
       },
       {
         "from": {
-          "x": 6,
+          "x": 8,
           "y": 2,
           "z": 0
         },
@@ -1201,12 +1956,22 @@
       },
       {
         "from": {
-          "x": 6,
+          "x": 9,
           "y": 2,
           "z": 0
         },
-        "dir": "up",
-        "type": "open",
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 9,
+          "y": 2,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
         "state": "open"
       },
       {
@@ -1231,7 +1996,117 @@
       },
       {
         "from": {
-          "x": 10,
+          "x": 11,
+          "y": 2,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 13,
+          "y": 2,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 14,
+          "y": 2,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 17,
+          "y": 2,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 17,
+          "y": 2,
+          "z": 0
+        },
+        "dir": "up",
+        "type": "open",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 18,
+          "y": 2,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 18,
+          "y": 2,
+          "z": 0
+        },
+        "dir": "up",
+        "type": "open",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 19,
+          "y": 2,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 19,
+          "y": 2,
+          "z": 0
+        },
+        "dir": "up",
+        "type": "open",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 23,
+          "y": 2,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 23,
+          "y": 2,
+          "z": 0
+        },
+        "dir": "south",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 23,
           "y": 2,
           "z": 0
         },
@@ -1241,7 +2116,7 @@
       },
       {
         "from": {
-          "x": 11,
+          "x": 24,
           "y": 2,
           "z": 0
         },
@@ -1251,7 +2126,7 @@
       },
       {
         "from": {
-          "x": 11,
+          "x": 24,
           "y": 2,
           "z": 0
         },
@@ -1261,7 +2136,7 @@
       },
       {
         "from": {
-          "x": 11,
+          "x": 24,
           "y": 2,
           "z": 0
         },
@@ -1271,7 +2146,7 @@
       },
       {
         "from": {
-          "x": 12,
+          "x": 25,
           "y": 2,
           "z": 0
         },
@@ -1281,7 +2156,7 @@
       },
       {
         "from": {
-          "x": 12,
+          "x": 25,
           "y": 2,
           "z": 0
         },
@@ -1292,7 +2167,7 @@
       {
         "id": "hatch",
         "from": {
-          "x": 12,
+          "x": 25,
           "y": 2,
           "z": 0
         },
@@ -1302,7 +2177,7 @@
       },
       {
         "from": {
-          "x": 13,
+          "x": 26,
           "y": 2,
           "z": 0
         },
@@ -1312,7 +2187,7 @@
       },
       {
         "from": {
-          "x": 13,
+          "x": 26,
           "y": 2,
           "z": 0
         },
@@ -1322,7 +2197,37 @@
       },
       {
         "from": {
-          "x": 6,
+          "x": 8,
+          "y": 3,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 9,
+          "y": 3,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 10,
+          "y": 3,
+          "z": 0
+        },
+        "dir": "east",
+        "type": "opening",
+        "state": "open"
+      },
+      {
+        "from": {
+          "x": 19,
           "y": 3,
           "z": 0
         },
@@ -1332,7 +2237,7 @@
       },
       {
         "from": {
-          "x": 10,
+          "x": 23,
           "y": 3,
           "z": 0
         },
@@ -1342,7 +2247,7 @@
       },
       {
         "from": {
-          "x": 10,
+          "x": 23,
           "y": 3,
           "z": 0
         },
@@ -1352,7 +2257,7 @@
       },
       {
         "from": {
-          "x": 11,
+          "x": 24,
           "y": 3,
           "z": 0
         },
@@ -1362,7 +2267,7 @@
       },
       {
         "from": {
-          "x": 11,
+          "x": 24,
           "y": 3,
           "z": 0
         },
@@ -1372,7 +2277,7 @@
       },
       {
         "from": {
-          "x": 12,
+          "x": 25,
           "y": 3,
           "z": 0
         },
@@ -1382,7 +2287,7 @@
       },
       {
         "from": {
-          "x": 12,
+          "x": 25,
           "y": 3,
           "z": 0
         },
@@ -1392,7 +2297,7 @@
       },
       {
         "from": {
-          "x": 13,
+          "x": 26,
           "y": 3,
           "z": 0
         },
@@ -1402,7 +2307,7 @@
       },
       {
         "from": {
-          "x": 10,
+          "x": 23,
           "y": 4,
           "z": 0
         },
@@ -1412,7 +2317,7 @@
       },
       {
         "from": {
-          "x": 11,
+          "x": 24,
           "y": 4,
           "z": 0
         },
@@ -1422,7 +2327,7 @@
       },
       {
         "from": {
-          "x": 12,
+          "x": 25,
           "y": 4,
           "z": 0
         },
@@ -1432,7 +2337,7 @@
       },
       {
         "from": {
-          "x": 4,
+          "x": 17,
           "y": 0,
           "z": 1
         },
@@ -1442,7 +2347,7 @@
       },
       {
         "from": {
-          "x": 4,
+          "x": 17,
           "y": 0,
           "z": 1
         },
@@ -1452,7 +2357,7 @@
       },
       {
         "from": {
-          "x": 5,
+          "x": 18,
           "y": 0,
           "z": 1
         },
@@ -1462,7 +2367,7 @@
       },
       {
         "from": {
-          "x": 5,
+          "x": 18,
           "y": 0,
           "z": 1
         },
@@ -1472,7 +2377,7 @@
       },
       {
         "from": {
-          "x": 6,
+          "x": 19,
           "y": 0,
           "z": 1
         },
@@ -1482,7 +2387,7 @@
       },
       {
         "from": {
-          "x": 4,
+          "x": 17,
           "y": 1,
           "z": 1
         },
@@ -1492,7 +2397,7 @@
       },
       {
         "from": {
-          "x": 4,
+          "x": 17,
           "y": 1,
           "z": 1
         },
@@ -1502,7 +2407,7 @@
       },
       {
         "from": {
-          "x": 5,
+          "x": 18,
           "y": 1,
           "z": 1
         },
@@ -1512,7 +2417,7 @@
       },
       {
         "from": {
-          "x": 5,
+          "x": 18,
           "y": 1,
           "z": 1
         },
@@ -1522,7 +2427,7 @@
       },
       {
         "from": {
-          "x": 6,
+          "x": 19,
           "y": 1,
           "z": 1
         },
@@ -1532,7 +2437,7 @@
       },
       {
         "from": {
-          "x": 8,
+          "x": 21,
           "y": 1,
           "z": 1
         },
@@ -1542,7 +2447,7 @@
       },
       {
         "from": {
-          "x": 9,
+          "x": 22,
           "y": 1,
           "z": 1
         },
@@ -1552,7 +2457,7 @@
       },
       {
         "from": {
-          "x": 10,
+          "x": 23,
           "y": 1,
           "z": 1
         },
@@ -1562,7 +2467,7 @@
       },
       {
         "from": {
-          "x": 10,
+          "x": 23,
           "y": 1,
           "z": 1
         },
@@ -1572,7 +2477,7 @@
       },
       {
         "from": {
-          "x": 11,
+          "x": 24,
           "y": 1,
           "z": 1
         },
@@ -1582,7 +2487,7 @@
       },
       {
         "from": {
-          "x": 11,
+          "x": 24,
           "y": 1,
           "z": 1
         },
@@ -1592,7 +2497,7 @@
       },
       {
         "from": {
-          "x": 12,
+          "x": 25,
           "y": 1,
           "z": 1
         },
@@ -1602,7 +2507,7 @@
       },
       {
         "from": {
-          "x": 12,
+          "x": 25,
           "y": 1,
           "z": 1
         },
@@ -1612,7 +2517,7 @@
       },
       {
         "from": {
-          "x": 13,
+          "x": 26,
           "y": 1,
           "z": 1
         },
@@ -1622,7 +2527,7 @@
       },
       {
         "from": {
-          "x": 4,
+          "x": 17,
           "y": 2,
           "z": 1
         },
@@ -1632,7 +2537,7 @@
       },
       {
         "from": {
-          "x": 4,
+          "x": 17,
           "y": 2,
           "z": 1
         },
@@ -1642,7 +2547,7 @@
       },
       {
         "from": {
-          "x": 5,
+          "x": 18,
           "y": 2,
           "z": 1
         },
@@ -1652,7 +2557,7 @@
       },
       {
         "from": {
-          "x": 5,
+          "x": 18,
           "y": 2,
           "z": 1
         },
@@ -1662,7 +2567,7 @@
       },
       {
         "from": {
-          "x": 6,
+          "x": 19,
           "y": 2,
           "z": 1
         },
@@ -1672,7 +2577,7 @@
       },
       {
         "from": {
-          "x": 10,
+          "x": 23,
           "y": 2,
           "z": 1
         },
@@ -1682,7 +2587,7 @@
       },
       {
         "from": {
-          "x": 11,
+          "x": 24,
           "y": 2,
           "z": 1
         },
@@ -1692,7 +2597,7 @@
       },
       {
         "from": {
-          "x": 12,
+          "x": 25,
           "y": 2,
           "z": 1
         },
@@ -1702,7 +2607,7 @@
       },
       {
         "from": {
-          "x": 4,
+          "x": 17,
           "y": 3,
           "z": 1
         },
@@ -1712,7 +2617,7 @@
       },
       {
         "from": {
-          "x": 5,
+          "x": 18,
           "y": 3,
           "z": 1
         },
@@ -1723,16 +2628,75 @@
     ],
     "props": [
       {
+        "id": "chest",
+        "type": "chest",
+        "cell": {
+          "x": 23,
+          "y": 4,
+          "z": 0
+        },
+        "state": "closed",
+        "onUse": "openChest"
+      },
+      {
         "id": "hatch_lever",
         "type": "lever",
         "cell": {
-          "x": 12,
+          "x": 25,
           "y": 1,
           "z": 1
         },
         "side": "north",
         "state": "off",
         "onUse": "toggleHatch"
+      },
+      {
+        "id": "lever",
+        "type": "lever",
+        "cell": {
+          "x": 5,
+          "y": 0,
+          "z": 0
+        },
+        "side": "north",
+        "state": "off",
+        "onUse": "pullLever"
+      },
+      {
+        "id": "lever_a",
+        "type": "lever",
+        "cell": {
+          "x": 8,
+          "y": 3,
+          "z": 0
+        },
+        "side": "west",
+        "state": "off",
+        "onUse": "pull_lever_a"
+      },
+      {
+        "id": "lever_b",
+        "type": "lever",
+        "cell": {
+          "x": 10,
+          "y": 0,
+          "z": 0
+        },
+        "side": "north",
+        "state": "off",
+        "onUse": "pull_lever_b"
+      },
+      {
+        "id": "lever_c",
+        "type": "lever",
+        "cell": {
+          "x": 10,
+          "y": 3,
+          "z": 0
+        },
+        "side": "south",
+        "state": "off",
+        "onUse": "pull_lever_c"
       }
     ],
     "materials": {
@@ -1780,6 +2744,11 @@
         "name": "Ceiling",
         "color": "#2a2630",
         "texture": "builtin:noise"
+      },
+      "vault": {
+        "name": "Vault plating",
+        "color": "#6d7480",
+        "texture": "builtin:metal"
       }
     },
     "connectionTypes": {
@@ -2005,6 +2974,319 @@
     },
     "customTypes": {},
     "events": {
+      "pullLever": {
+        "conditions": [
+          {
+            "type": "state",
+            "target": {
+              "kind": "edge",
+              "id": "lever_door"
+            },
+            "equals": "locked"
+          }
+        ],
+        "actions": [
+          {
+            "type": "setConnectionState",
+            "target": {
+              "kind": "edge",
+              "id": "lever_door"
+            },
+            "state": "open"
+          },
+          {
+            "type": "setPropState",
+            "target": {
+              "kind": "prop",
+              "id": "lever"
+            },
+            "state": "on"
+          },
+          {
+            "type": "showMessage",
+            "text": "Clunk. The bolt slides back and the east door swings open."
+          }
+        ],
+        "else": [
+          {
+            "type": "setConnectionState",
+            "target": {
+              "kind": "edge",
+              "id": "lever_door"
+            },
+            "state": "locked"
+          },
+          {
+            "type": "setPropState",
+            "target": {
+              "kind": "prop",
+              "id": "lever"
+            },
+            "state": "off"
+          },
+          {
+            "type": "showMessage",
+            "text": "The door swings shut and the bolt slides home."
+          }
+        ]
+      },
+      "bumpLeverDoor": {
+        "actions": [
+          {
+            "type": "showMessage",
+            "text": "Locked tight, and there's no keyhole. Try the lever on the north wall."
+          }
+        ]
+      },
+      "pull_lever_a": {
+        "conditions": [
+          {
+            "type": "state",
+            "target": {
+              "kind": "prop",
+              "id": "lever_a"
+            },
+            "equals": "off"
+          }
+        ],
+        "actions": [
+          {
+            "type": "setPropState",
+            "target": {
+              "kind": "prop",
+              "id": "lever_a"
+            },
+            "state": "on"
+          },
+          {
+            "type": "showMessage",
+            "text": "Lever 1 clicks up."
+          },
+          {
+            "type": "runEvent",
+            "event": "checkLevers"
+          }
+        ],
+        "else": [
+          {
+            "type": "setPropState",
+            "target": {
+              "kind": "prop",
+              "id": "lever_a"
+            },
+            "state": "off"
+          },
+          {
+            "type": "showMessage",
+            "text": "Lever 1 clicks down."
+          },
+          {
+            "type": "runEvent",
+            "event": "checkLevers"
+          }
+        ]
+      },
+      "pull_lever_b": {
+        "conditions": [
+          {
+            "type": "state",
+            "target": {
+              "kind": "prop",
+              "id": "lever_b"
+            },
+            "equals": "off"
+          }
+        ],
+        "actions": [
+          {
+            "type": "setPropState",
+            "target": {
+              "kind": "prop",
+              "id": "lever_b"
+            },
+            "state": "on"
+          },
+          {
+            "type": "showMessage",
+            "text": "Lever 2 clicks up."
+          },
+          {
+            "type": "runEvent",
+            "event": "checkLevers"
+          }
+        ],
+        "else": [
+          {
+            "type": "setPropState",
+            "target": {
+              "kind": "prop",
+              "id": "lever_b"
+            },
+            "state": "off"
+          },
+          {
+            "type": "showMessage",
+            "text": "Lever 2 clicks down."
+          },
+          {
+            "type": "runEvent",
+            "event": "checkLevers"
+          }
+        ]
+      },
+      "pull_lever_c": {
+        "conditions": [
+          {
+            "type": "state",
+            "target": {
+              "kind": "prop",
+              "id": "lever_c"
+            },
+            "equals": "off"
+          }
+        ],
+        "actions": [
+          {
+            "type": "setPropState",
+            "target": {
+              "kind": "prop",
+              "id": "lever_c"
+            },
+            "state": "on"
+          },
+          {
+            "type": "showMessage",
+            "text": "Lever 3 clicks up."
+          },
+          {
+            "type": "runEvent",
+            "event": "checkLevers"
+          }
+        ],
+        "else": [
+          {
+            "type": "setPropState",
+            "target": {
+              "kind": "prop",
+              "id": "lever_c"
+            },
+            "state": "off"
+          },
+          {
+            "type": "showMessage",
+            "text": "Lever 3 clicks down."
+          },
+          {
+            "type": "runEvent",
+            "event": "checkLevers"
+          }
+        ]
+      },
+      "checkLevers": {
+        "conditions": [
+          {
+            "type": "state",
+            "target": {
+              "kind": "prop",
+              "id": "lever_a"
+            },
+            "equals": "on"
+          },
+          {
+            "type": "state",
+            "target": {
+              "kind": "prop",
+              "id": "lever_b"
+            },
+            "equals": "on"
+          },
+          {
+            "type": "state",
+            "target": {
+              "kind": "prop",
+              "id": "lever_c"
+            },
+            "equals": "on"
+          }
+        ],
+        "actions": [
+          {
+            "type": "setConnectionState",
+            "target": {
+              "kind": "edge",
+              "id": "vault_door"
+            },
+            "state": "open"
+          },
+          {
+            "type": "showMessage",
+            "text": "All three levers are up. The vault door grinds open!"
+          }
+        ],
+        "else": [
+          {
+            "type": "runEvent",
+            "event": "relockVault"
+          }
+        ],
+        "notes": "Runs after any of the three levers moves. All up opens the vault; anything else locks it again."
+      },
+      "relockVault": {
+        "conditions": [
+          {
+            "type": "state",
+            "target": {
+              "kind": "edge",
+              "id": "vault_door"
+            },
+            "equals": "open"
+          }
+        ],
+        "actions": [
+          {
+            "type": "setConnectionState",
+            "target": {
+              "kind": "edge",
+              "id": "vault_door"
+            },
+            "state": "locked"
+          },
+          {
+            "type": "showMessage",
+            "text": "The vault door slams shut again."
+          }
+        ]
+      },
+      "bumpVault": {
+        "actions": [
+          {
+            "type": "showMessage",
+            "text": "The vault door won't move. Three levers in this room must all be up."
+          }
+        ]
+      },
+      "openChest": {
+        "once": true,
+        "actions": [
+          {
+            "type": "setPropState",
+            "target": {
+              "kind": "prop",
+              "id": "chest"
+            },
+            "state": "open"
+          },
+          {
+            "type": "setFlag",
+            "name": "treasure",
+            "value": true
+          },
+          {
+            "type": "showMessage",
+            "text": "Gold! You've opened every door and found the way down. You win."
+          }
+        ]
+      },
       "toggleHatch": {
         "conditions": [
           {
@@ -2066,12 +3348,17 @@
         "actions": [
           {
             "type": "showMessage",
-            "text": "You've dropped into the room below. The ladder in the nook at the north-east corner leads back up."
+            "text": "You've dropped into the room below. A chest sits in the south-west corner, and the ladder in the nook at the north-east corner leads back up."
           }
         ]
       }
     },
-    "flags": {},
+    "flags": {
+      "treasure": {
+        "type": "bool",
+        "initial": false
+      }
+    },
     "tags": [
       "example"
     ]

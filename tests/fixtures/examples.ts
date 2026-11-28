@@ -1,6 +1,6 @@
 /**
  * The example maps that ship in the editor's File menu (see scripts/gen-examples.ts):
- * doors, traps and geometry here, plus the full example `keep()` in ./maps.ts.
+ * the basics and the traps here, plus the full example `keep()` in ./maps.ts.
  */
 import { createMap, run, rectPositions, type MapDoc, type Action, type GridPos, type EventRef } from "../../src/core";
 import * as ops from "../../src/core/ops";
@@ -23,14 +23,19 @@ function addProps(doc: MapDoc, props: Parameters<typeof ops.addProp>[1][]): MapD
 }
 
 /**
- * "Doors and Levers": four rooms in a row, each opened a harder way.
- * 1. A plain door: walk up and use it.
- * 2. A locked door worked by a lever (pull it again to lock the door).
- * 3. A vault door that opens only when all three levers are up, and locks again if one goes down.
- * 4. A treasure room.
+ * "Doors, Levers and Levels": the basics, walked west to east.
+ * Doors and levers: a plain door, a locked door worked by a lever (pull it again to lock the
+ * door), and a vault door that opens only when all three levers are up and locks again if one
+ * goes down.
+ * Levels: every cell is one level tall, so taller spaces are cells stacked on levels and
+ * joined by vertical connections. Past the vault: a hall two levels tall with a balcony you
+ * can drop off, a ladder up to an upper room, and every vertical connection (grate, trapdoor,
+ * pit, open shaft, ladder). The treasure waits in the room below.
  */
-export function doors(): MapDoc {
-  let doc = createMap({ id: "doors-and-levers", name: "Doors and Levers" });
+export function basics(): MapDoc {
+  /** The geometry half is laid out from its own origin, 13 cells east, so it starts at the vault. */
+  const G = (x: number, y: number, z = 0) => P(x + 13, y, z);
+  let doc = createMap({ id: "doors-levers-levels", name: "Doors, Levers and Levels" });
   // rooms sit a cell apart; each door is set in a one-cell doorway through that gap
   const rooms = [
     rectPositions(P(0, 0), P(2, 2)),
@@ -41,7 +46,7 @@ export function doors(): MapDoc {
   const doorways = [P(3, 1), P(7, 1), P(12, 1)];
   doc = run(
     doc,
-    ops.setMapMeta({ tags: ["example"], onLoad: { actions: [msg("Four rooms, four doors. Walk up to a door and press Space to use it.")] } }),
+    ops.setMapMeta({ tags: ["example"], onLoad: { actions: [msg("Doors, levers and levels. Walk up to a door and press Space to use it.")] } }),
     ops.define("material", "vault", { name: "Vault plating", color: "#6d7480", texture: "builtin:metal" }),
     ...rooms.map((r) => ops.paintCells(r)),
     ops.paintCells(doorways),
@@ -94,23 +99,94 @@ export function doors(): MapDoc {
     }),
     ops.define("event", "bumpVault", { actions: [msg("The vault door won't move. Three levers in this room must all be up.")] }),
     ops.updateEdge("11,1,0:east", { onBump: "bumpVault" }),
-    // room 4
+    // the treasure, at the very end
     ops.define("flag", "treasure", { type: "bool", initial: false }),
     ops.define("event", "openChest", {
       once: true,
-      actions: [{ type: "setPropState", target: prop("chest"), state: "open" }, { type: "setFlag", name: "treasure", value: true }, msg("Gold! You've opened every door. You win.")],
+      actions: [{ type: "setPropState", target: prop("chest"), state: "open" }, { type: "setFlag", name: "treasure", value: true }, msg("Gold! You've opened every door and found the way down. You win.")],
     }),
     // a note as you enter each room
     ops.updateCells([P(4, 1)], { onEnter: note("This door is locked and has no keyhole. A lever must work it.") }),
     ops.updateCells([P(8, 1)], { onEnter: note("A heavy vault door, and three levers on the walls. Pull them all up.") }),
-    ops.updateCells([P(13, 1)], { onEnter: note("The vault. A chest waits by the far wall.") }),
+    ops.updateCells([P(13, 1)], { onEnter: note("The vault is empty, but a tunnel leads on east. From here on, every cell is one level tall: taller spaces are cells stacked on levels.") }),
+  );
+  // ---- geometry, east of the vault ----
+  const tunnel = [G(3, 1)];
+  const hall = rectPositions(G(4, 0), G(6, 2));
+  const hallAir = rectPositions(G(4, 0, 1), G(6, 2, 1));
+  const balcony = rectPositions(G(4, 3, 1), G(6, 3, 1));
+  const corridor = [G(7, 1), G(8, 1)];
+  const landing = [G(8, 1, 1), G(9, 1, 1)];
+  // Cells only sit directly on top of each other where a vertical connection joins them, so
+  // there are no thin floors: the upper room's north row has nothing below it, and the room
+  // below lies under its south row (grate, shaft, trapdoor, pit) and runs on to the south.
+  const upper = rectPositions(G(10, 1, 1), G(13, 2, 1));
+  const lower = [...rectPositions(G(10, 2), G(13, 4)), G(13, 1)];
+  doc = run(
+    doc,
+    ops.paintCells(tunnel),
+    link(G(2, 1), "east"),
+    ops.setSurface(tunnel, "walls", "dirt"),
+    // a hall two levels tall: the ground floor and the air above it, joined by open connections
+    ops.paintCells(hall),
+    ops.paintCells(hallAir),
+    link(G(3, 1), "east"),
+    ...hall.map((p) => ops.setEdge({ cell: p, dir: "up" }, "open")),
+    ops.setSurface([...hall, ...hallAir], "walls", "brick"),
+    // a balcony along the upper south side, reached by a ladder from a niche below its east end
+    ops.paintCells(balcony),
+    ...balcony.map((p) => link(p, "north")),
+    ops.setSurface(balcony, "down", "wood"),
+    ops.paintCells([G(6, 3)]),
+    link(G(6, 2), "south"),
+    ops.setEdge({ cell: G(6, 3), dir: "up" }, "ladder"),
+    // a corridor east, with a ladder at its end up to a landing outside the upper room
+    ops.paintCells(corridor),
+    link(G(6, 1), "east"),
+    ops.setSurface(corridor, "walls", "dirt"),
+    ops.paintCells(landing),
+    ops.setEdge({ cell: G(8, 1), dir: "up" }, "ladder"),
+    ops.paintCells(upper),
+    link(G(9, 1, 1), "east"),
+    ops.setSurface([...landing, ...upper], "down", "wood"),
+    ops.paintCells(lower),
+    ops.setSurface(lower, "walls", "moss"),
+    ops.setLevelName(0, "Ground"),
+    ops.setLevelName(1, "Upper"),
+  );
+  // vertical connections out of the upper room
+  doc = run(
+    doc,
+    ops.connectVertical(G(10, 2, 1), "down", "grate"),
+    ops.connectVertical(G(11, 2, 1), "down", "open"),
+    ops.connectVertical(G(12, 2, 1), "down", "hatch"),
+    ops.connectVertical(G(13, 2, 1), "down", "pit"),
+    ops.connectVertical(G(13, 1), "up", "ladder"),
+  );
+  doc = run(doc, ops.updateEdge("25,2,0:up", { id: "hatch" }));
+
+  doc = run(
+    doc,
+    ops.define("event", "toggleHatch", {
+      conditions: [{ type: "state", target: edge("hatch"), equals: "closed" }],
+      actions: [{ type: "setConnectionState", target: edge("hatch"), state: "open" }, { type: "setPropState", target: prop("hatch_lever"), state: "on" }, msg("A trapdoor drops open just south of the lever.")],
+      else: [{ type: "setConnectionState", target: edge("hatch"), state: "closed" }, { type: "setPropState", target: prop("hatch_lever"), state: "off" }, msg("The trapdoor swings shut.")],
+    }),
+    ops.define("event", "lowerRoom", { once: true, actions: [msg("You've dropped into the room below. A chest sits in the south-west corner, and the ladder in the nook at the north-east corner leads back up.")] }),
+    ops.updateCells([G(4, 1)], { onEnter: note("A hall two levels tall: each floor cell opens up into the cell above it. The ladder in the south-east niche climbs to a balcony.") }),
+    ops.updateCells([G(6, 3, 1)], { onEnter: note("The balcony. Step north off it and you drop back to the hall floor.") }),
+    ops.updateCells([G(8, 1)], { onEnter: note("Walk into the east wall to climb the ladder.") }),
+    ops.updateCells([G(10, 1, 1)], { onEnter: note("The upper room. Along its south side the floor has a grate, an open shaft, a trapdoor (use the lever) and a pit. The ladder in the north-east corner comes up from the room below.") }),
+    ops.updateCells([G(10, 2, 1)], { onEnter: note("An iron grate. You can see down, but not pass.") }),
+    ops.updateCells(lower, { onEnter: "lowerRoom" }),
   );
   return addProps(doc, [
     { id: "lever", type: "lever", cell: P(5, 0), side: "north", onUse: "pullLever" },
     { id: "lever_a", type: "lever", cell: P(8, 3), side: "west", onUse: "pull_lever_a" },
     { id: "lever_b", type: "lever", cell: P(10, 0), side: "north", onUse: "pull_lever_b" },
     { id: "lever_c", type: "lever", cell: P(10, 3), side: "south", onUse: "pull_lever_c" },
-    { id: "chest", type: "chest", cell: P(15, 1), onUse: "openChest" },
+    { id: "hatch_lever", type: "lever", cell: G(12, 1, 1), side: "north", onUse: "toggleHatch" },
+    { id: "chest", type: "chest", cell: G(10, 4), onUse: "openChest" },
   ]);
 }
 
@@ -247,89 +323,3 @@ export function traps(): MapDoc {
   ]);
 }
 
-/**
- * "Geometry Tour": every cell is one level tall, so taller spaces are cells stacked on
- * levels and joined by vertical connections. Walked west to east: a tall hall (two stacked
- * cells joined by open connections) with a balcony you can drop off, a ladder up to an upper
- * room, and every vertical connection: grate, trapdoor, pit, open shaft and ladder.
- */
-export function geometry(): MapDoc {
-  let doc = createMap({ id: "geometry-tour", name: "Geometry Tour" });
-  // rooms sit a cell apart or meet only through openings, so there are no thin walls
-  const entry = rectPositions(P(0, 0), P(2, 2));
-  const tunnel = [P(3, 1)];
-  const hall = rectPositions(P(4, 0), P(6, 2));
-  const hallAir = rectPositions(P(4, 0, 1), P(6, 2, 1));
-  const balcony = rectPositions(P(4, 3, 1), P(6, 3, 1));
-  const corridor = [P(7, 1), P(8, 1)];
-  const landing = [P(8, 1, 1), P(9, 1, 1)];
-  // Cells only sit directly on top of each other where a vertical connection joins them, so
-  // there are no thin floors: the upper room's north row has nothing below it, and the room
-  // below lies under its south row (grate, shaft, trapdoor, pit) and runs on to the south.
-  const upper = rectPositions(P(10, 1, 1), P(13, 2, 1));
-  const lower = [...rectPositions(P(10, 2), P(13, 4)), P(13, 1)];
-  doc = run(
-    doc,
-    ops.setMapMeta({ tags: ["example"] }),
-    ops.paintCells(entry),
-    ops.setSurface(entry, "walls", "brick"),
-    ops.paintCells(tunnel),
-    link(P(2, 1), "east"),
-    ops.setSurface(tunnel, "walls", "dirt"),
-    // a hall two levels tall: the ground floor and the air above it, joined by open connections
-    ops.paintCells(hall),
-    ops.paintCells(hallAir),
-    link(P(3, 1), "east"),
-    ...hall.map((p) => ops.setEdge({ cell: p, dir: "up" }, "open")),
-    ops.setSurface([...hall, ...hallAir], "walls", "brick"),
-    // a balcony along the upper south side, reached by a ladder from a niche below its east end
-    ops.paintCells(balcony),
-    ...balcony.map((p) => link(p, "north")),
-    ops.setSurface(balcony, "down", "wood"),
-    ops.paintCells([P(6, 3)]),
-    link(P(6, 2), "south"),
-    ops.setEdge({ cell: P(6, 3), dir: "up" }, "ladder"),
-    // a corridor east, with a ladder at its end up to a landing outside the upper room
-    ops.paintCells(corridor),
-    link(P(6, 1), "east"),
-    ops.setSurface(corridor, "walls", "dirt"),
-    ops.paintCells(landing),
-    ops.setEdge({ cell: P(8, 1), dir: "up" }, "ladder"),
-    ops.paintCells(upper),
-    link(P(9, 1, 1), "east"),
-    ops.setSurface([...landing, ...upper], "down", "wood"),
-    ops.paintCells(lower),
-    ops.setSurface(lower, "walls", "moss"),
-    ops.setLevelName(0, "Ground"),
-    ops.setLevelName(1, "Upper"),
-    ops.setStart({ cell: P(1, 1), facing: "east" }),
-  );
-  // vertical connections out of the upper room
-  doc = run(
-    doc,
-    ops.connectVertical(P(10, 2, 1), "down", "grate"),
-    ops.connectVertical(P(11, 2, 1), "down", "open"),
-    ops.connectVertical(P(12, 2, 1), "down", "hatch"),
-    ops.connectVertical(P(13, 2, 1), "down", "pit"),
-    ops.connectVertical(P(13, 1), "up", "ladder"),
-  );
-  doc = run(doc, ops.updateEdge("12,2,0:up", { id: "hatch" }));
-
-  doc = run(
-    doc,
-    ops.define("event", "toggleHatch", {
-      conditions: [{ type: "state", target: edge("hatch"), equals: "closed" }],
-      actions: [{ type: "setConnectionState", target: edge("hatch"), state: "open" }, { type: "setPropState", target: prop("hatch_lever"), state: "on" }, msg("A trapdoor drops open just south of the lever.")],
-      else: [{ type: "setConnectionState", target: edge("hatch"), state: "closed" }, { type: "setPropState", target: prop("hatch_lever"), state: "off" }, msg("The trapdoor swings shut.")],
-    }),
-    ops.define("event", "lowerRoom", { once: true, actions: [msg("You've dropped into the room below. The ladder in the nook at the north-east corner leads back up.")] }),
-    ops.updateCells([P(1, 1)], { onEnter: note("Geometry Tour. Every cell is one level tall; taller spaces are cells stacked on levels.") }),
-    ops.updateCells([P(4, 1)], { onEnter: note("A hall two levels tall: each floor cell opens up into the cell above it. The ladder in the south-east niche climbs to a balcony.") }),
-    ops.updateCells([P(6, 3, 1)], { onEnter: note("The balcony. Step north off it and you drop back to the hall floor.") }),
-    ops.updateCells([P(8, 1)], { onEnter: note("Walk into the east wall to climb the ladder.") }),
-    ops.updateCells([P(10, 1, 1)], { onEnter: note("The upper room. Along its south side the floor has a grate, an open shaft, a trapdoor (use the lever) and a pit. The ladder in the north-east corner comes up from the room below.") }),
-    ops.updateCells([P(10, 2, 1)], { onEnter: note("An iron grate. You can see down, but not pass.") }),
-    ops.updateCells(lower, { onEnter: "lowerRoom" }),
-  );
-  return addProps(doc, [{ id: "hatch_lever", type: "lever", cell: P(12, 1, 1), side: "north", onUse: "toggleHatch" }]);
-}

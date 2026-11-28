@@ -24,9 +24,8 @@ The first time you open DCMM it loads **The Keep of Echoes**, an example map tha
 
 - **File → New map** starts from scratch.
 - **File → Example: …** opens the other examples:
-  - **Doors and Levers:** a plain door, a locked door worked by a lever, and a vault door that needs three levers up at once.
+  - **Doors, Levers and Levels:** the basics. A plain door, a locked door worked by a lever, and a vault door that needs three levers up at once; then a hall two levels tall made of stacked cells, a balcony you can drop off, and every vertical connection (grate, trapdoor, pit, open shaft, ladder).
   - **Trap Gauntlet:** a dart plate, a spiked pit, a hidden trapdoor, a rune floor and a flooding room, with a flag that counts your hits.
-  - **Geometry Tour:** a hall two levels tall made of stacked cells, a balcony you can drop off, and every vertical connection (grate, trapdoor, pit, open shaft, ladder).
   - **The Keep of Echoes:** the full example game, which you can play from start to finish.
 
 ### Saving your work
