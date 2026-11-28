@@ -41,35 +41,6 @@ describe("project files", () => {
     expect(r.problems.map((p) => p.code)).toEqual(["V-DUPID"]);
   });
 
-  it("upgrades format 2 files: a prop's facing becomes its rotation", () => {
-    const file = structuredClone(saveProject(threeRooms())) as any;
-    file.formatVersion = 2;
-    const [a, b, c] = file.map.props;
-    a.facing = "west"; b.facing = "south"; c.facing = "east";
-    const r = loadProject(file);
-    if (!r.ok) throw new Error(JSON.stringify(r.problems));
-    expect(r.migratedFrom).toBe(2);
-    expect([a.id, b.id, c.id].map((id) => r.doc.props[id]!.rotation)).toEqual([90, undefined, 270]);
-    expect(Object.values(r.doc.props).some((p) => "facing" in p)).toBe(false);
-  });
-
-  it("upgrades format 1 files: heights, ramps, stairs and cross-level edges are dropped", () => {
-    const file = structuredClone(saveProject(threeRooms())) as any;
-    file.formatVersion = 1;
-    Object.assign(file.map, { stepsPerLevel: 4, stepHeight: 0.75, rules: { maxStep: 1 } });
-    delete file.map.levelHeight;
-    Object.assign(file.map.cells[0], { floor: 1, ceiling: 8, shape: { kind: "stairs", rise: 4, toward: "east", treads: 4 } });
-    const edges = file.map.edges.length;
-    file.map.edges.push({ from: { x: 1, y: 1, z: 0 }, dir: "east", toZ: 1, type: "opening", state: "open" });
-    const r = loadProject(file);
-    if (!r.ok) throw new Error(JSON.stringify(r.problems));
-    expect(r.migratedFrom).toBe(1);
-    expect(r.doc.levelHeight).toBe(3);
-    expect("stepsPerLevel" in r.doc || "rules" in r.doc).toBe(false);
-    expect(Object.values(r.doc.cells).some((c) => "floor" in c || "ceiling" in c || "shape" in c)).toBe(false);
-    expect(Object.keys(r.doc.edges)).toHaveLength(edges);
-  });
-
   it("migrate applies steps in order", () => {
     const steps = { 1: (r: any) => ({ ...r, formatVersion: 2, a: 1 }), 2: (r: any) => ({ ...r, formatVersion: 3, b: r.a + 1 }) };
     expect(migrate({ formatVersion: 1 }, steps, 3)).toEqual({ ok: true, raw: { formatVersion: 3, a: 1, b: 2 }, migratedFrom: 1 });

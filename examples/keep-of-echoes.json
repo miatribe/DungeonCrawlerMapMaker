@@ -1,6 +1,6 @@
 {
   "format": "dcmm-map",
-  "schemaVersion": 3,
+  "schemaVersion": 1,
   "generator": "DCMM 0.1.0",
   "map": {
     "id": "keep-of-echoes",

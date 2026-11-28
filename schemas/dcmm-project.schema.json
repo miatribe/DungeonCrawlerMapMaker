@@ -11,7 +11,7 @@
         },
         "formatVersion": {
           "type": "number",
-          "const": 3
+          "const": 1
         },
         "app": {
           "type": "object",

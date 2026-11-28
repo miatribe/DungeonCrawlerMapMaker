@@ -189,7 +189,7 @@ Built-in prop types: `lever`, `button`, `chest`, `sign`, `pressurePlate`. Props 
 
 **Offset:** a prop sits at the center of its surface unless it has an `offset`. Each axis is a fraction of the surface's size measured from its center, from −0.5 to 0.5; the editor keeps props within ±0.4. On the floor and ceiling, `u` runs east and `v` runs south. On a wall, `u` runs to the right as you face the wall from inside the cell, and `v` runs up (a wall's center is half a level above the floor). New props are placed at the center; dragging one leaves it where it's dropped. In 2D (Props or Select tool) a prop stays on its kind of surface: floor and ceiling props move across cells, wall props slide along the nearest wall and keep their height. In 3D, any tool drags a prop onto any floor, wall or ceiling. `core/surface.ts` converts between offsets and positions.
 
-**Rotation:** a prop turns about its surface's normal by `rotation` degrees, in [0, 360), clockwise as you look at the surface from inside the cell. At 0 a floor prop's front faces south and a wall prop stands upright; ceiling props hang upside down. The Inspector's Rotation row and the `[` / `]` keys (15°, Shift for 90°) turn the selected props. Format 3 replaced the old, unused `facing` field with `rotation` (south 0, west 90, north 180, east 270).
+**Rotation:** a prop turns about its surface's normal by `rotation` degrees, in [0, 360), clockwise as you look at the surface from inside the cell. At 0 a floor prop's front faces south and a wall prop stands upright; ceiling props hang upside down. The Inspector's Rotation row and the `[` / `]` keys (15°, Shift for 90°) turn the selected props.
 
 ### 5.2 Triggers
 
@@ -306,7 +306,7 @@ There are two separate formats. Both are UTF-8 JSON, and each has a published JS
 ```
 
 - The `editor` block is never exported.
-- **Versioning:** `formatVersion` is an integer. When a project opens, migrations run in order (`migrations/v1_to_v2.ts`…). Files from a newer version open read-only, with a warning.
+- **Versioning:** `formatVersion` is an integer. When a project opens, migrations run in order (`core/migrations.ts`, one step per version; there are none yet). Files from a newer version open read-only, with a warning.
 - Cells are stored as an array in the project file. Inside the app they are indexed by key.
 
 ### 6.2 Runtime export — `*.json` (the JSON exporter)
@@ -316,7 +316,7 @@ A clean, deterministic format for engines to read.
 ```jsonc
 {
   "format": "dcmm-map",
-  "schemaVersion": 2,
+  "schemaVersion": 1,
   "generator": "DCMM 0.1.0",
   "map": {
     "id": "three-rooms", "name": "Three Rooms",
@@ -545,7 +545,7 @@ Milestone 4 details:
 
 Milestone 3 details:
 - **Vertical tool:** connects a cell to the one directly above or below it, and can create that cell.
-- **Uniform cells (format 2):** per-cell floor/ceiling heights, ramps, stairs and cross-level horizontal edges were removed. Every cell is one level tall; tall spaces are stacked cells joined by `open` edges. Format 1 files are migrated on load, dropping those fields and any cross-level edges.
+- **Uniform cells:** there are no per-cell floor/ceiling heights, ramps, stairs or cross-level horizontal edges. Every cell is one level tall; tall spaces are stacked cells joined by `open` edges.
 
 The 2D view in milestone 2 uses Zustand state; history uses Immer patches as specified. The editor also adds two conveniences not in §8:
 - The Connections tool cycles an edge's state when you click it again.

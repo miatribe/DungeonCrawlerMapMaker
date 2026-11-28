@@ -5,7 +5,7 @@
 import { z } from "zod";
 import type { GridPos } from "./geometry";
 
-export const FORMAT_VERSION = 3;
+export const FORMAT_VERSION = 1;
 
 // ---------- primitives ----------
 
