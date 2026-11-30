@@ -90,7 +90,7 @@ export function PlaytestPanel() {
       <section className="panel">
         <header className="panel-head"><h2>Log</h2></header>
         <div className="panel-body play-log">
-          {[...st.log].reverse().map((l, i) => <p key={st.log.length - i} className={l.kind}>{l.text}</p>)}
+          {st.log.toReversed().map((l, i) => <p key={st.log.length - i} className={l.kind}>{l.text}</p>)}
         </div>
       </section>
     </div>

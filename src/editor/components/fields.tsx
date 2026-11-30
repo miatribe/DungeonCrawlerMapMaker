@@ -21,7 +21,7 @@ export function TextField({ value, onCommit, placeholder, mono }: { value: strin
       placeholder={placeholder}
       onChange={(e) => setV(e.target.value)}
       onBlur={commit}
-      onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") { setV(value); (e.target as HTMLInputElement).blur(); } }}
+      onKeyDown={(e) => { if (e.nativeEvent.isComposing) return; if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") { setV(value); (e.target as HTMLInputElement).blur(); } }}
     />
   );
 }
@@ -46,7 +46,7 @@ export function NumberField({ value, onCommit, min, max, step = 1, placeholder }
       placeholder={placeholder}
       onChange={(e) => setV(e.target.value)}
       onBlur={commit}
-      onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+      onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) (e.target as HTMLInputElement).blur(); }}
     />
   );
 }

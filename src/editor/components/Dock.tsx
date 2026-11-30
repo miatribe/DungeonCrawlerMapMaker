@@ -111,7 +111,7 @@ function Problems({ problems }: { problems: Problem[] }) {
   const s = useEditor();
   if (!problems.length) return <p className="muted">No problems. The map is ready to export.</p>;
   const order = { error: 0, warning: 1, info: 2 } as const;
-  const sorted = [...problems].sort((a, b) => order[a.severity] - order[b.severity]);
+  const sorted = problems.toSorted((a, b) => order[a.severity] - order[b.severity]);
   const focus = (p: Problem) => {
     const edgeKey = p.where?.match(/^edges\[(.+?)\]/)?.[1];
     const cellKey = p.where?.match(/^cells\[(.+?)\]/)?.[1];

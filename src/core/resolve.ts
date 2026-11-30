@@ -144,7 +144,7 @@ export function resolve(doc: MapDoc): ResolvedMap {
     start: doc.start,
     defaults: doc.defaults,
     bounds,
-    levels: [...doc.levels].sort((a, b) => a.z - b.z),
+    levels: doc.levels.toSorted((a, b) => a.z - b.z),
     cells,
     edges,
     props,
